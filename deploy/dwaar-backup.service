@@ -1,0 +1,13 @@
+[Unit]
+Description=Dwaar nightly database backup (kept 14 days)
+
+[Service]
+Type=oneshot
+User=dwaar
+Group=dwaar
+WorkingDirectory=/srv/dwaar/current
+EnvironmentFile=/etc/dwaar.env
+ExecStart=/usr/bin/node scripts/backup.mjs
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/dwaar

@@ -1,0 +1,45 @@
+{
+  "name": "virtual-property-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Verified 360° home tours for Indian renters and owners (web-first MVP).",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/",
+    "check": "node scripts/check.mjs",
+    "check:perf": "node scripts/perf.mjs",
+    "phone": "node scripts/phone.mjs",
+    "host": "node scripts/host.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
+    "gpu-worker": "node scripts/gpu-worker.mjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@mkkellogg/gaussian-splats-3d": "0.4.7",
+    "leaflet": "^1.9.4",
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.5",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.12",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "0.187.0",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "postcss": "^8.5.23"
+  }
+}

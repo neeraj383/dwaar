@@ -1,0 +1,34 @@
+node_modules/
+.next/
+data/*.db
+data/*.db-*
+data/uploads/
+data/tours/
+data/work3d/
+.env
+.env.local
+*.log
+next-env.d.ts
+*.tsbuildinfo
+.next-check/
+.next-perf/
+.check/
+.check-perf/
+
+# 3D test: downloaded tools and a video of a real home (private). Never commit.
+labs/3d-test/
+
+# Downloaded tools (cloudflared for the phone link). Never commit.
+.tools/
+# The current phone link (made by npm run phone).
+data/phone-link.json
+.next-remote/
+
+# The real site run from this PC (npm run host): its own database, uploads and secrets. Never commit.
+data/live/
+.next-live/
+
+# Part 24: the push-notification private key (made beside each database), and database backups
+vapid.json
+data/backups/
+demo-video/

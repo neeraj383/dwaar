@@ -1,0 +1,20 @@
+# Caddy: HTTPS for the site (certificate fetched and renewed automatically), compression, and the app behind it.
+# {HOST} is filled in by setup-server.sh (e.g. 1-2-3-4.sslip.io, or your own domain later).
+{HOST} {
+	encode zstd gzip
+	# Upload chunks are 512 KB; the GPU worker sends finished 3D models of up to 48 MB.
+	request_body {
+		max_size 64MB
+	}
+	reverse_proxy 127.0.0.1:3000
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	log {
+		output file /var/log/caddy/dwaar.log {
+			roll_size 20MiB
+			roll_keep 5
+		}
+	}
+}

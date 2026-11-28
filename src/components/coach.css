@@ -1,0 +1,14 @@
+/* The first-visit tour (Part 25). Downloaded with the tour itself, only on a first visit. */
+.ftour { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.ftour-spot { position: fixed; border-radius: 18px; box-shadow: 0 0 0 9999px rgb(20 20 20 / 0.55), 0 0 0 3px var(--gold);
+  transition: top 220ms ease, left 220ms ease, width 220ms ease, height 220ms ease; }
+.ftour-box { position: fixed; width: min(320px, calc(100vw - 24px)); pointer-events: auto; background: var(--surface); color: var(--ink);
+  border-radius: 16px; padding: 16px; box-shadow: 0 18px 50px rgb(0 0 0 / 0.3); border-top: 4px solid var(--gold);
+  animation: ftour-in 200ms ease-out; outline: none; }
+.ftour-box h2 { font-size: 1.05rem; margin: 0 0 4px; }
+.ftour-box p { margin: 0; color: var(--ink-2); font-size: 0.93rem; }
+.ftour-box .ftour-count { color: var(--brand); font-weight: 600; margin-bottom: 4px; }
+.ftour-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 8px; }
+.link-quiet { background: none; border: 0; color: var(--ink-2); font: inherit; font-size: 0.9rem; cursor: pointer; padding: 10px 2px; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+@keyframes ftour-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ftour-spot { transition: none; } .ftour-box { animation: none; } }

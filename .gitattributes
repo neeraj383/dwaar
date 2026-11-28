@@ -1,0 +1,3 @@
+# Server scripts and config must keep Linux line endings (core.autocrlf is on for this Windows checkout).
+deploy/** text eol=lf
+*.sh text eol=lf

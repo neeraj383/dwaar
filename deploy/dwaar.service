@@ -1,0 +1,28 @@
+[Unit]
+Description=Dwaar web app (Next.js, with the background worker inside)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dwaar
+Group=dwaar
+WorkingDirectory=/srv/dwaar/current
+EnvironmentFile=/etc/dwaar.env
+# Only Caddy (on this server) talks to the app; nothing reaches port 3000 from outside.
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -p 3000 -H 127.0.0.1
+Restart=always
+RestartSec=5
+# Hardening: the app may write only to its own folders.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/dwaar
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

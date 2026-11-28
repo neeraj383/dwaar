@@ -1,0 +1,22 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "3d-viewer",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "labs/3d-test/viewer/serve.mjs"
+      ],
+      "port": 3400
+    }
+  ]
+}

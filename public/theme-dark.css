@@ -1,0 +1,58 @@
+/* Dark mode (Part 31). Only downloaded when dark is chosen (or the device is dark and the choice is "same as device"),
+   so light pages pay nothing. Same family as the light look: indigo night instead of saffron cream, saffron still the
+   warm accent. Every text/background pair is checked in the pages suite (all >= 5.3:1). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #15141f;
+  --surface: #1e1d2c;
+  --surface-2: #2a2840;
+  --line: #36344f;
+  --line-strong: #4b4868;
+  --ink: #f6efe3;
+  --ink-2: #d4ccdc;
+  --ink-3: #b0a8bf;
+  --header: #1c1f55;
+  --brand: #aeb4ff;          /* links and indigo text on dark */
+  --brand-strong: #c9cdff;
+  --brand-tint: #2a2d5c;
+  --brand-fill: #3d43b0;     /* indigo fills with white text */
+  --brass-ink: #ffc24d;
+  --brass-tint: #3d2f12;
+  --terracotta-ink: #ff8a80;
+  --terracotta-tint: #3d1a1a;
+  --verified: #6fd08c;
+  --verified-tint: #16331f;
+  --verified-fill: #1f7a3a;
+  --warn-ink: #ffd27a;
+  --warn-tint: #3b2e0e;
+  --danger: #ff8a80;
+  --danger-tint: #3d1a1a;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px rgb(0 0 0 / 0.35);
+  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.45), 0 14px 32px rgb(0 0 0 / 0.5);
+}
+:root[data-theme="dark"] body {
+  background: radial-gradient(900px 340px at 6% -140px, rgb(242 159 5 / 0.10), transparent 70%) no-repeat,
+    radial-gradient(760px 320px at 96% -150px, rgb(120 128 255 / 0.12), transparent 70%) no-repeat, var(--bg);
+}
+
+/* Indigo fills keep white text: they use the deeper fill, not the light link colour. */
+:root[data-theme="dark"] :is(.skip-link, .locality-chips a[aria-current="page"], .choice[aria-pressed="true"], .view-switch button[aria-pressed="true"],
+  .cluster-pin, .bubble.mine, .how-num, .hs-go, .hero3-go, .deal-tabs a[aria-current="page"], .map-pin, .progress button[aria-current="step"] span) {
+  background: var(--brand-fill); border-color: var(--brand-fill); color: #fff;
+}
+:root[data-theme="dark"] :is(.price-pin.v, .progress button.done span) { background: var(--verified-fill); border-color: var(--verified-fill); }
+/* Saffron buttons keep dark text (7.9:1). */
+:root[data-theme="dark"] :is(.btn-primary, .site-header .btn-primary) { color: #1c1b29; }
+:root[data-theme="dark"] .btn-secondary { background: transparent; }
+
+/* Surfaces the light look paints white or cream. */
+:root[data-theme="dark"] :is(.form-bar, .bottom-nav, .book-bar, .pm-dialog-bar) { background: rgb(30 29 44 / 0.96); }
+:root[data-theme="dark"] :is(.save-btn, .cp .save-btn, .cp-arrow, .cp-badge, .pm-all, .hero3-search) { background: rgb(30 29 44 / 0.94); color: var(--ink); }
+:root[data-theme="dark"] .pm-all { border-color: var(--line-strong); }
+:root[data-theme="dark"] .cp { background: linear-gradient(100deg, #24233a 30%, #2e2c47 50%, #24233a 70%) 0 0 / 300% 100%; }
+:root[data-theme="dark"] .sk { background: linear-gradient(90deg, var(--surface-2) 0%, #34324d 50%, var(--surface-2) 100%); background-size: 200% 100%; }
+:root[data-theme="dark"] .owner-band { background: linear-gradient(135deg, #2a2412, #33290f); border-color: rgb(242 159 5 / 0.3); }
+:root[data-theme="dark"] .site-header { background: rgb(28 31 85 / 0.97); }
+:root[data-theme="dark"] .fair-dot { background: var(--surface); }
+:root[data-theme="dark"] :is(input, select, textarea) { color-scheme: dark; }
+:root[data-theme="dark"] img { filter: brightness(0.94); }

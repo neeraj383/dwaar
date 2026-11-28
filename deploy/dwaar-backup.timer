@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Dwaar database backup every night at 03:30 India time
+
+[Timer]
+OnCalendar=*-*-* 22:00:00 UTC
+Persistent=true
+RandomizedDelaySec=10m
+
+[Install]
+WantedBy=timers.target

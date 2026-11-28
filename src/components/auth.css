@@ -1,0 +1,40 @@
+/* The two front doors (Part 29): /login (people looking for a home) and /owner/login (people listing one).
+   Loaded only by components/AuthPage.tsx, so other pages don't download it. The keyframes (fade-up, hero-zoom) are in globals.css. */
+/* Login (Part 22): a photo with why to trust us beside the form; on phones the photo is a banner above it. */
+.auth { display: grid; gap: 20px; padding-top: 16px; padding-bottom: 32px; }
+@media (min-width: 900px) { .auth { grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: stretch; min-height: calc(100dvh - 120px); padding-top: 24px; } }
+.auth-art { position: relative; border-radius: var(--radius-lg); overflow: hidden; min-height: 220px; display: flex; align-items: flex-end; isolation: isolate; background: #2a2a2a; color: #fff; }
+.auth-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; animation: hero-zoom 16s cubic-bezier(0.2, 0.6, 0.2, 1) both; }
+.auth-art::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 20%, rgba(0, 0, 0, 0.7) 100%); }
+.auth-art-copy { padding: 22px; width: 100%; animation: fade-up 600ms var(--ease) 100ms both; }
+.auth-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.35rem; letter-spacing: -0.035em; }
+.auth-welcome { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; margin: 12px 0 0; max-width: 16ch; text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3); }
+.auth-reasons { display: none; list-style: none; margin: 18px 0 0; padding: 0; gap: 10px; }
+.auth-reasons li { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; color: rgba(255, 255, 255, 0.94); }
+.auth-reasons li > span { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.18); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+@media (min-width: 900px) {
+  .auth-art { min-height: 0; }
+  .auth-art-copy { padding: 40px; }
+  .auth-reasons { display: grid; }
+}
+.auth-form { display: flex; flex-direction: column; justify-content: center; max-width: 460px; width: 100%; margin: 0 auto; animation: fade-up 500ms var(--ease) 60ms both; }
+.auth-form > .card { border: 0; box-shadow: none; padding: 4px 0; }
+@media (min-width: 900px) { .auth-form > .card { border: 1px solid var(--line); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08); padding: 32px; border-radius: var(--radius-lg); } }
+.auth-form h1 { font-size: clamp(1.6rem, 3vw, 2rem) !important; }
+.auth-form .segmented button, .auth-form .segmented label { border-radius: 14px; transition: border-color 160ms, background 160ms, box-shadow 200ms var(--ease); }
+.auth-form .input { min-height: 52px; border-radius: 12px; }
+.auth-form .btn-primary { min-height: 54px; border-radius: 12px; font-size: 1.02rem; }
+.auth-form .btn-primary:hover { transform: translateY(-1px); }
+.auth-foot { margin: 16px 0 0; font-size: 0.85rem; color: var(--ink-3); text-align: center; }
+.auth-foot a { color: var(--ink-2); }
+.auth-sub { margin: 8px 0 0; max-width: 34ch; color: rgb(255 255 255 / 0.9); font-size: 1rem; }
+.auth-switch { margin: 18px 0 0; text-align: center; font-weight: 600; }
+.auth-switch a { color: var(--brand); text-underline-offset: 3px; }
+
+/* The listers' door: indigo and saffron over the photo, so it never looks like the seekers' door. */
+.auth-lister .auth-art { background: var(--header); }
+.auth-lister .auth-art::after { background: linear-gradient(160deg, rgb(43 47 122 / 0.55) 0%, rgb(31 34 96 / 0.85) 60%, rgb(242 159 5 / 0.55) 130%); }
+.auth-lister .auth-welcome { color: #fff; }
+.auth-lister .auth-reasons li > span { background: var(--gold); color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.auth-lister .auth-form h1::before { content: "For owners & hosts"; display: block; width: fit-content; margin-bottom: 10px; padding: 4px 10px; border-radius: 999px; background: var(--brass-tint); color: var(--brass-ink); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em; }
+.auth-seeker .auth-form h1::before { content: "Rent \00B7 Buy \00B7 Stay"; display: block; width: fit-content; margin-bottom: 10px; padding: 4px 10px; border-radius: 999px; background: var(--brand-tint); color: var(--brand); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em; }
