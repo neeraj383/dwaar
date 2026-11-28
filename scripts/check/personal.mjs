@@ -155,4 +155,19 @@ export default async function personal(ctx) {
   ok(!/class="lang-suggest"/.test(p.html), "a Bengaluru area doesn't offer anything");
   p = await page("lang=ta", "/rent?deal=stay&locality=chennai");
   ok(!/class="lang-suggest"/.test(p.html), "no offer when you already use that language");
+  // Part 33: the header button and the rest of the renter side.
+  p = await page("", "/");
+  ok(/class="lang-menu"/.test(p.html) && ((p.html.split('class="lang-list"')[1] ?? "").split("</form>")[0].match(/<button[^>]*name="lang"/g) ?? []).length === 9, "the header has a language button with all 9 languages, each switching on one tap");
+  p = await hiPage("/rent");
+  ok(/फ़िल्टर/.test(p.html) && /घर दिखाएँ/.test(p.html) && /सबसे नए पहले/.test(p.html) && /कावेरी का पानी/.test(p.html), "the filter sheet and sort in Hindi");
+  p = await hiPage(`/listing/${l1.id}`);
+  ok(/यहाँ रहना/.test(p.html) && /विज़िट का अनुरोध भेजें/.test(p.html) && /कितने लोग आ रहे हैं/.test(p.html), "Living here and the booking sheet in Hindi");
+  p = await page("lang=kn", "/login");
+  ok(/ಮೊಬೈಲ್ ನಂಬರ್/.test(p.html) && /ಕೋಡ್ ಕಳುಹಿಸಿ/.test(p.html), "the login form in Kannada");
+  p = await page("lang=kn", "/rent");
+  ok(/ಫಿಲ್ಟರ್‌ಗಳು/.test(p.html) && /ಮನೆಗಳನ್ನು ತೋರಿಸಿ/.test(p.html), "the filter sheet in Kannada");
+  p = await page("lang=hi", "/");
+  ok(/<title>[^<]*जाँचे हुए होम टूर/.test(p.html), "the browser tab title follows the language");
+  p = await page("", "/rent");
+  ok(!/"flt\.filters"/.test(p.html), "English pages carry no translation table");
 }

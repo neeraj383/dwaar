@@ -6,6 +6,8 @@ import { bhkLabel, type ListingStatus } from "./listing";
 import { checkListingPatch, crossFieldError, fieldGroups, type ListingFields } from "./listingInput";
 import { kmBetween } from "./commute";
 import { writeHistory } from "./listingStatus";
+import { audit } from "./audit";
+import { notify } from "./notify";
 
 // Owner-side reads and writes of listings. Everything checks that the listing belongs to the caller.
 
@@ -105,6 +107,52 @@ export function updateOwnListing(id: number, user: User, body: Record<string, un
 
   tx((conn) => applyValues(conn, id, check.values));
   return getOwnListing(id, user.id);
+}
+
+// Part 33: any listing, for our team (the admin dashboard), or a 404.
+export function getAnyListing(id: number): OwnListing {
+  const row = db().prepare(`SELECT l.*, loc.name AS locality_name FROM listings l LEFT JOIN localities loc ON loc.id = l.locality_id WHERE l.id = ?`).get(id) as OwnListing | undefined;
+  if (!row) throw new AuthError("We couldn't find that listing.", 404);
+  return row;
+}
+
+// Words for the fields our team changed, for the audit trail and the owner's update.
+const FIELD_WORDS: Record<string, string> = {
+  title: "title", description: "description", rent: "rent", deposit: "deposit", maintenance: "maintenance", sale_price: "price",
+  price_hour: "hourly price", price_night: "nightly price", price_month: "monthly price", bhk: "size", bathrooms: "bathrooms",
+  furnishing: "furnishing", amenities: "amenities", tenant_prefs: "who can rent", available_from: "move-in date", locality_id: "area",
+  lat: "map pin", lng: "map pin", address_line: "address", area_sqft: "area in sq ft", floor: "floor", total_floors: "floors",
+  property_type: "type of home", facing: "facing", pets_allowed: "pets", deal: "rent or sell", stays: "short stays",
+  stay_tags: "house rules", max_guests: "guests", min_hours: "shortest stay", checkin_time: "check-in", checkout_time: "check-out",
+};
+
+// Part 33: our team updates a listing (any status). The same field checks as owners; every change is written to the
+// audit trail, and the owner is told what changed (never silently). Steps of the form (draft_step) aren't changes.
+export function adminUpdateListing(id: number, admin: User, body: Record<string, unknown>): OwnListing {
+  const current = getAnyListing(id);
+  const input = { ...body };
+  delete input.draft_step;
+  const check = checkListingPatch(input, localityIds());
+  if (check.error) throw new AuthError(check.error, 400);
+  const merged = { ...current, ...check.values } as Partial<ListingFields>;
+  const cross = crossFieldError(merged);
+  if (cross) throw new AuthError(cross, 400);
+  if (merged.locality_id && typeof merged.lat === "number" && typeof merged.lng === "number" && ("lat" in check.values || "locality_id" in check.values)) {
+    const loc = db().prepare("SELECT name, lat, lng FROM localities WHERE id = ?").get(merged.locality_id) as { name: string; lat: number; lng: number } | undefined;
+    if (loc && kmBetween(merged.lat, merged.lng, loc.lat, loc.lng) > 40) throw new AuthError(`Drop the pin in or near ${loc.name}, or pick the area the home is in.`, 400);
+  }
+  const changed = Object.keys(check.values).filter((k) => String((current as Record<string, unknown>)[k] ?? "") !== String(check.values[k] ?? ""));
+  if (!changed.length) return current;
+  const words = [...new Set(changed.map((k) => FIELD_WORDS[k] ?? k))];
+  tx((conn) => {
+    applyValues(conn, id, check.values);
+    audit(admin.id, "edit_listing", { type: "listing", id }, `changed ${words.join(", ")}`, conn);
+    notify(current.owner_id, {
+      kind: "listing_edited", title: `Our team updated your home: ${words.slice(0, 4).join(", ")}${words.length > 4 ? "…" : ""}`,
+      body: `“${current.title || "Your home"}”. Check the changes, and edit them if something isn't right.`, link: `/owner/listings/${id}`,
+    }, conn);
+  });
+  return getAnyListing(id);
 }
 
 // Writes cleaned values. A new exact pin always gets a new blurred point.

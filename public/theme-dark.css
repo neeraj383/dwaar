@@ -52,7 +52,13 @@
 :root[data-theme="dark"] .cp { background: linear-gradient(100deg, #24233a 30%, #2e2c47 50%, #24233a 70%) 0 0 / 300% 100%; }
 :root[data-theme="dark"] .sk { background: linear-gradient(90deg, var(--surface-2) 0%, #34324d 50%, var(--surface-2) 100%); background-size: 200% 100%; }
 :root[data-theme="dark"] .owner-band { background: linear-gradient(135deg, #2a2412, #33290f); border-color: rgb(242 159 5 / 0.3); }
-:root[data-theme="dark"] .site-header { background: rgb(28 31 85 / 0.97); }
+/* Part 33: the saffron header, deepened for the dark (cream text 8:1 or more, gold tagline 6:1), with the indigo rule. */
+:root[data-theme="dark"] .site-header { background: linear-gradient(105deg, #4a3206 0%, #5a3c08 100%); color: #f6efe3; box-shadow: inset 0 -3px 0 #3d43b0; }
+:root[data-theme="dark"] :is(.logo, .nav a:not(.btn), .site-header .btn-ghost) { color: #f6efe3; }
+:root[data-theme="dark"] .logo small { color: #ffc24d; }
+:root[data-theme="dark"] .site-header .btn-ghost { border-color: rgb(246 239 227 / 0.4); }
+:root[data-theme="dark"] :is(.site-header .btn-primary, .site-header .hs-go) { background: var(--brand-fill); color: #fff; }
+:root[data-theme="dark"] .hdr-search { background: #1e1d2c; }
 :root[data-theme="dark"] .fair-dot { background: var(--surface); }
 :root[data-theme="dark"] :is(input, select, textarea) { color-scheme: dark; }
 :root[data-theme="dark"] img { filter: brightness(0.94); }

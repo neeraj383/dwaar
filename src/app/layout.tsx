@@ -10,6 +10,7 @@ import { ViewTransitions } from "@/components/ViewTransitions";
 import { InstallApp } from "@/components/InstallApp";
 import { THEME_SCRIPT, ThemeToggle } from "@/components/ThemeToggle";
 import { LangSwitch } from "@/components/LangSwitch";
+import { LangMenu } from "@/components/LangMenu";
 import { getT } from "@/lib/i18n/server";
 import { LOCALES } from "@/lib/i18n";
 import { Search } from "@/components/Icons";
@@ -22,18 +23,22 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 // Fraunces: a warm display serif for the logo and big headings (Part 9). Inter does everything else.
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["SOFT", "opsz"] });
 
-export const metadata: Metadata = {
-  title: { default: `${appName()} · Verified home tours`, template: `%s · ${appName()}` },
+// The tab title follows the visitor's language (Part 33); page titles themselves stay English for search engines.
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return {
+  title: { default: `${appName()} · ${t("hdr.tagline")}`, template: `%s · ${appName()}` },
   description:
     "See the home before you visit. Verified 360° tours of rental homes in Bengaluru, shot by the owners themselves.",
   metadataBase: new URL(process.env.PUBLIC_URL || "http://localhost:3000"),
   // The installed app (Part 15): iPhone home-screen icon and full-screen launch.
   icons: { apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: appName(), statusBarStyle: "default" },
-};
+  };
+}
 
 // viewportFit "cover": the installed app fills the screen; CSS keeps content clear of notches (safe-area insets).
-export const viewport: Viewport = { themeColor: "#2b2f7a", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#f29f05", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
@@ -76,6 +81,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {user ? <Link href="/me" className="nav-hide-md">{t("nav.myRenting")}</Link> : null}
               {user ? <Link href="/inbox" className="nav-hide-sm">{t("nav.inbox")}{unread ? ` (${unread})` : ""}</Link> : null}
               {user?.admin_role ? <Link href="/admin" className="nav-hide-sm">{t("nav.admin")}</Link> : null}
+              <LangMenu locale={locale} label={t("lang.label")} />
               {user ? (
                 <Link href="/account" className="btn btn-ghost btn-sm">
                   {user.name?.split(" ")[0] || t("nav.account")}
@@ -97,6 +103,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/rent">{t("foot.rent")}</Link>
               <Link href="/owner">{t("foot.owners")}</Link>
               <Link href="/how-to-shoot">{t("foot.howShoot")}</Link>
+              <Link href="/3d">{t("foot.threeD")}</Link>
               <Link href="/privacy">{t("foot.privacy")}</Link>
               <Link href="/terms">{t("foot.terms")}</Link>
             </div>

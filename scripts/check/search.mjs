@@ -156,7 +156,7 @@ async function part28(ctx) {
   ok(/Living here/.test(p.html) && /Is the rent fair\?/.test(p.html), "the home page has Living here and the fair-rent meter");
   ok(fair.verdict === "few" ? /Not enough similar homes/.test(p.html) : new RegExp(`Compared with ${fair.n} live homes`).test(p.html), `the meter matches our count (${fair.verdict}, ${fair.n} homes)`);
   const trip = commute(h2.blur_lat, h2.blur_lng, hub);
-  ok(new RegExp(`About ${trip.minutes} min</b> to Manyata Tech Park`).test(p.html), `the commute check shows ${trip.minutes} min to Manyata`);
+  ok(new RegExp(`About <b>${trip.minutes}</b> min to Manyata Tech Park`).test(p.html), `the commute check shows ${trip.minutes} min to Manyata`);
   ok(/East-facing/.test(p.html), "the facing shows as a Bengaluru essential");
   const exact = db.prepare("SELECT lat, lng, address_line FROM listings WHERE id = 2").get();
   ok(!p.html.includes(String(exact.lat)) && !p.html.includes(String(exact.lng)) && !(exact.address_line && p.html.includes(exact.address_line)), "the exact point and address are still not on the page");

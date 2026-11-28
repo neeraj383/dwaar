@@ -31,8 +31,10 @@ export default async function listings(ctx) {
     r = await patch(body);
     ok(r.status === 400, `refused ${why}: ${r.body.error}`);
   }
+  r = await call(owner.cookie, "POST", `/api/owner/listings/${id}/status`, { to: "live" });
+  ok(r.status === 400 && /Almost there/.test(r.body.error), `can't publish while incomplete: ${r.body.error}`);
   r = await call(owner.cookie, "POST", `/api/owner/listings/${id}/status`, { to: "pending_review" });
-  ok(r.status === 400 && /Almost there/.test(r.body.error), `can't submit while incomplete: ${r.body.error}`);
+  ok(r.status === 409, "owners no longer send homes for review first (Part 33: they publish)");
 
   const loc = db.prepare("SELECT id, lat, lng FROM localities WHERE slug = 'hsr-layout'").get() ?? db.prepare("SELECT id, lat, lng FROM localities LIMIT 1").get();
   r = await patch({
@@ -48,23 +50,47 @@ export default async function listings(ctx) {
   r = await call(other.cookie, "GET", `/api/owner/listings/${id}`);
   ok(r.status === 404, "another owner can't read it (with its address)");
 
-  // Status rules
-  r = await call(owner.cookie, "POST", `/api/owner/listings/${id}/status`, { to: "pending_review" });
-  ok(r.status === 200 && r.body.status === "pending_review", "owner submits for review");
-  r = await call(owner.cookie, "POST", `/api/admin/listings/${id}/review`, { action: "approve" });
-  ok(r.status === 403, "owner can't approve their own home");
+  // Status rules (Part 33: live at once, reviewed after)
   r = await call(owner.cookie, "POST", `/api/owner/listings/${id}/status`, { to: "live" });
-  ok(r.status === 403 || r.status === 409, "owner can't make it live themselves");
+  ok(r.status === 200 && r.body.status === "live", "owner publishes: live at once");
+  ok(db.prepare("SELECT reviewed_at FROM listings WHERE id = ?").get(id).reviewed_at === null, "a newly published home waits for our team's review");
+  r = await call(owner.cookie, "POST", `/api/admin/listings/${id}/review`, { action: "approve" });
+  ok(r.status === 403, "owner can't mark their own home reviewed");
   r = await call(admin.cookie, "POST", `/api/admin/listings/${id}/review`, { action: "reject" });
   ok(r.status === 400, "sending back needs a note");
   r = await call(admin.cookie, "POST", `/api/admin/listings/${id}/review`, { action: "reject", note: "Please add the floor plan details." });
-  ok(r.status === 200 && r.body.status === "rejected", "admin sends it back with a note");
+  ok(r.status === 200 && r.body.status === "rejected", "admin sends a live home back with a note (hidden until fixed)");
+  ok((await page("", `/listing/${id}`)).status === 404, "a sent-back home isn't public");
   r = await call(admin.cookie, "POST", `/api/admin/listings/${id}/review`, { action: "approve" });
-  ok(r.status === 409, "a sent-back home can't be approved until resubmitted");
-  r = await call(owner.cookie, "POST", `/api/owner/listings/${id}/status`, { to: "pending_review" });
-  ok(r.status === 200, "owner resubmits");
+  ok(r.status === 409, "a sent-back home can't be approved until the owner publishes again");
+  r = await call(owner.cookie, "POST", `/api/owner/listings/${id}/status`, { to: "live" });
+  ok(r.status === 200 && r.body.status === "live", "owner publishes again: live");
+  // Part 33: the team's listings dashboard and editing.
+  let ap = await page(admin.cookie, "/admin/listings");
+  ok(ap.status === 200 && ap.html.includes(`#${id}`) && /Not reviewed/.test(ap.html), "the new live home is on the dashboard's To review tab");
+  ap = await page(renter.cookie, "/admin/listings");
+  ok(ap.status === 403 || ap.status === 307, "a renter can't open the listings dashboard");
+  r = await call(renter.cookie, "PATCH", `/api/admin/listings/${id}`, { title: "Renter changed this" });
+  ok(r.status === 403, "a renter can't edit through the admin route");
+  r = await call(owner.cookie, "PATCH", `/api/admin/listings/${id}`, { title: "Owner via admin" });
+  ok(r.status === 403, "nor can an owner");
+  r = await call(admin.cookie, "PATCH", `/api/admin/listings/${id}`, { rent: "abc" });
+  ok(r.status === 400, `the admin route checks fields like the owners' form: ${r.body.error}`);
+  r = await call(admin.cookie, "PATCH", `/api/admin/listings/${id}`, { title: "Sunny 2 BHK near the park, HSR", rent: 27500, draft_step: 4 });
+  ok(r.status === 200 && r.body.listing.title === "Sunny 2 BHK near the park, HSR" && r.body.listing.rent === 27500, "our team edits the title and rent");
+  ok(db.prepare("SELECT COUNT(*) n FROM admin_audit WHERE action = 'edit_listing' AND target_id = ? AND note LIKE '%title%' AND note LIKE '%rent%'").get(id).n === 1, "the edit is in the audit trail with what changed");
+  const told = db.prepare("SELECT title FROM notifications WHERE user_id = (SELECT owner_id FROM listings WHERE id = ?) AND kind = 'listing_edited' ORDER BY id DESC LIMIT 1").get(id);
+  ok(/title, rent/.test(told?.title ?? ""), `the owner is told what changed (“${told?.title}”)`);
+  r = await call(admin.cookie, "PATCH", `/api/admin/listings/${id}`, { rent: 27500 });
+  ok(db.prepare("SELECT COUNT(*) n FROM admin_audit WHERE action = 'edit_listing' AND target_id = ?").get(id).n === 1, "saving the same value again isn't a change");
+  ap = await page(admin.cookie, `/admin/listings/${id}`);
+  ok(ap.status === 200 && ap.html.includes("Edit the listing") && ap.html.includes("Back to the review page") && ap.html.includes("Not reviewed yet"), "the home's review page shows its status and the edit form");
+  ap = await page(admin.cookie, "/admin/listings?tab=all&q=Sunny");
+  ok(ap.html.includes(`#${id}`), "All homes finds it by title");
+  ap = await page(admin.cookie, `/admin/listings?tab=all&q=%23${id}`);
+  ok(ap.html.includes(`#${id}`), "and by its number");
   r = await call(admin.cookie, "POST", `/api/admin/listings/${id}/review`, { action: "approve" });
-  ok(r.status === 200 && r.body.status === "live", "admin approves: live");
+  ok(r.status === 200 && r.body.reviewed === true && db.prepare("SELECT reviewed_at FROM listings WHERE id = ?").get(id).reviewed_at, "admin marks it reviewed");
 
   // Privacy: the exact address and point never reach the public
   const exact = db.prepare("SELECT address_line, lat, lng FROM listings WHERE id = ?").get(id);
@@ -95,7 +121,7 @@ export default async function listings(ctx) {
   r = await move("draft");
   ok(r.status === 409, "live → draft isn't allowed");
   const hist = db.prepare("SELECT to_status FROM listing_status_history WHERE listing_id = ? ORDER BY id").all(id).map((h) => h.to_status);
-  ok(JSON.stringify(hist) === JSON.stringify(["draft", "pending_review", "rejected", "pending_review", "live", "paused", "live", "rented", "live"]) || hist.length >= 8, `history has every move: ${hist.join(" → ")}`);
+  ok(JSON.stringify(hist) === JSON.stringify(["draft", "live", "rejected", "live", "paused", "live", "rented", "live"]), `history has every move: ${hist.join(" → ")}`);
   ctx.liveTestListing = id;
 
   // Paste-to-fill (rules only, phone numbers stripped)
@@ -149,11 +175,11 @@ async function part29(ctx, owner, admin) {
   });
   ok(r.status === 200 && r.body.missing.join() === "sale price", `a sale needs no rent or 'who can rent', only its price (missing: ${r.body.missing?.join(", ")})`);
   r = await patch({ sale_price: 1_85_00_000 });
-  ok(r.status === 200 && r.body.missing.length === 0, "with its price, the sale home is ready to submit");
-  r = await call(owner.cookie, "POST", `/api/owner/listings/${id}/status`, { to: "pending_review" });
-  ok(r.status === 200, "the owner submits the sale home");
+  ok(r.status === 200 && r.body.missing.length === 0, "with its price, the sale home is ready to publish");
+  r = await call(owner.cookie, "POST", `/api/owner/listings/${id}/status`, { to: "live" });
+  ok(r.status === 200 && r.body.status === "live", "the owner publishes the sale home: live at once");
   r = await call(admin.cookie, "POST", `/api/admin/listings/${id}/review`, { action: "approve" });
-  ok(r.status === 200, "our team approves it");
+  ok(r.status === 200, "our team marks it reviewed");
 
   const XFF = { "x-forwarded-for": "10.8.0.29" };
   const sales = db.prepare("SELECT id FROM listings WHERE deal = 'sale' AND status = 'live' AND under_review = 0").all();

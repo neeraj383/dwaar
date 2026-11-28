@@ -6,7 +6,7 @@ import { db, nowIso } from "./db";
 export function audit(
   adminId: number | null,
   action: string,
-  target: { type: "listing" | "report" | "user" | "job" | "import"; id: number | null },
+  target: { type: "listing" | "report" | "user" | "job" | "import" | "scene"; id: number | null },
   note: string | null = null,
   conn: DatabaseSync = db(),
 ) {

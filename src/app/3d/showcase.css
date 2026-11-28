@@ -1,0 +1,7 @@
+/* Part 33: the 3D showcase */
+.s3-hero{padding:8px 0 4px}.s3-hero h1{font-size:clamp(1.8rem,5vw,2.8rem);margin:6px 0 10px;max-width:22ch}
+.s3-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.s3-card{overflow:hidden;padding:0}.s3-poster{position:relative;aspect-ratio:4/3;background:var(--surface-2)}
+.s3-poster img{width:100%;height:100%;object-fit:cover;display:block}.s3-poster-blank{display:grid;place-items:center;height:100%;font:800 2rem var(--font-display);color:var(--brass-ink)}
+.s3-badge{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:999px;background:var(--gold);color:#1c1b29;font-weight:700;font-size:.78rem}
+.s3-poster video{width:100%;height:100%;object-fit:cover;display:block;background:#000}

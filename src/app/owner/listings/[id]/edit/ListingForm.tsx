@@ -50,13 +50,14 @@ export type FormListing = {
   needs_owner_check: boolean;
 };
 
-type Props = { initial: FormListing; localities: Locality[]; initialMissing: string[]; today: string };
+// admin (Part 33): our team edits through /api/admin/listings/:id; no Publish button, and Back/Done go to the admin page.
+type Props = { initial: FormListing; localities: Locality[]; initialMissing: string[]; today: string; admin?: boolean };
 
-const STEPS = ["The home", "Location", "Rent & move-in", "Who can rent", "Describe & submit"];
+const STEPS = ["The home", "Location", "Rent & move-in", "Who can rent", "Describe & publish"];
 // Part 29: a home for sale has a price step and no "who can rent".
-const SALE_STEPS = ["The home", "Location", "Price", "Amenities", "Describe & submit"];
+const SALE_STEPS = ["The home", "Location", "Price", "Amenities", "Describe & publish"];
 // Part 30: a stay-only home has stay prices and house rules instead of rent and "who can rent".
-const STAY_STEPS = ["The home", "Location", "Stay prices", "Guests & rules", "Describe & submit"];
+const STAY_STEPS = ["The home", "Location", "Stay prices", "Guests & rules", "Describe & publish"];
 const STAY_STEP_FIELDS: string[][] = [
   ["property type", "BHK", "furnishing"],
   ["locality", "map pin"],
@@ -91,7 +92,9 @@ const digits = (s: string) => {
 };
 
 // The 5-step listing form. Every change is saved automatically (a draft can be left half-done).
-export function ListingForm({ initial, localities, initialMissing, today }: Props) {
+export function ListingForm({ initial, localities, initialMissing, today, admin = false }: Props) {
+  const api = admin ? `/api/admin/listings/${initial.id}` : `/api/owner/listings/${initial.id}`;
+  const back = admin ? `/admin/listings/${initial.id}` : `/owner/listings/${initial.id}`;
   const [l, setL] = useState(initial);
   const [step, setStep] = useState(Math.min(Math.max(initial.draft_step, 1), 5));
   const [missing, setMissing] = useState(initialMissing);
@@ -112,7 +115,7 @@ export function ListingForm({ initial, localities, initialMissing, today }: Prop
     setSave("saving");
     const run = (async () => {
       try {
-        const res = await fetch(`/api/owner/listings/${initial.id}`, {
+        const res = await fetch(api, {
           method: "PATCH",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(body),
@@ -171,6 +174,8 @@ export function ListingForm({ initial, localities, initialMissing, today }: Prop
 
   async function submit() {
     setSubmitting(true);
+    // Part 33: no title yet? Use the suggested one, so an owner can publish without writing one.
+    if (!l.title.trim()) set("title", suggestTitle(l, localities.find((x) => x.id === l.locality_id)?.name));
     const ok = await flush();
     if (!ok) {
       setSubmitting(false);
@@ -179,11 +184,11 @@ export function ListingForm({ initial, localities, initialMissing, today }: Prop
     const res = await fetch(`/api/owner/listings/${initial.id}/status`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ to: "pending_review" }),
+      body: JSON.stringify({ to: "live" }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setError(data.error || "Couldn't submit. Please try again.");
+      setError(data.error || "Couldn't publish. Please try again.");
       setSubmitting(false);
       return;
     }
@@ -262,7 +267,7 @@ export function ListingForm({ initial, localities, initialMissing, today }: Prop
   return (
     <div className="form-shell stack">
       <div className="row" style={{ justifyContent: "space-between" }}>
-        <Link href={`/owner/listings/${l.id}`} className="small">← Back to this home</Link>
+        <Link href={back} className="small">{admin ? "← Back to the review page" : "← Back to this home"}</Link>
         <span className={`save-state ${save}`} aria-live="polite">
           {save === "saved" ? "All changes saved" : save === "saving" ? "Saving…" : save === "offline" ? "No internet. Will retry" : "Not saved"}
         </span>
@@ -279,7 +284,7 @@ export function ListingForm({ initial, localities, initialMissing, today }: Prop
 
       <div>
         <p className="tiny muted" style={{ margin: 0 }}>Step {step} of 5</p>
-        <h1 style={{ fontSize: "1.5rem" }}>{steps[step - 1]}</h1>
+        {admin ? <h3 style={{ fontSize: "1.3rem", margin: 0 }}>{steps[step - 1]}</h3> : <h1 style={{ fontSize: "1.5rem" }}>{steps[step - 1]}</h1>}
       </div>
 
       {l.needs_owner_check ? (
@@ -437,6 +442,7 @@ export function ListingForm({ initial, localities, initialMissing, today }: Prop
         <div className="card card-pad stack">
           {stay ? stayRules : null}
           {sale || stay ? null : <><Field label="Who can rent" hint="Pick all that you're happy with.">
+            <div className="quick"><button type="button" onClick={() => set("tenant_prefs", Object.keys(TENANT_PREFS))}>Anyone</button></div>
             <div className="choices">
               {Object.entries(TENANT_PREFS).map(([k, v]) => (
                 <Choice key={k} on={l.tenant_prefs.includes(k)} onClick={() => set("tenant_prefs", toggle(l.tenant_prefs, k))}>{v}</Choice>
@@ -483,8 +489,10 @@ export function ListingForm({ initial, localities, initialMissing, today }: Prop
             </Field>
           </div>
 
-          <div className="card card-pad stack">
-            <h2 style={{ fontSize: "1.1rem", margin: 0 }}>Ready to submit?</h2>
+          {admin ? (
+            <div className="banner banner-info">Changes save as you go. The owner gets an update listing what our team changed.</div>
+          ) : <div className="card card-pad stack">
+            <h2 style={{ fontSize: "1.1rem", margin: 0 }}>Ready to publish?</h2>
             {missing.length ? (
               <div className="banner banner-warn">
                 <div>
@@ -493,12 +501,12 @@ export function ListingForm({ initial, localities, initialMissing, today }: Prop
                 </div>
               </div>
             ) : (
-              <div className="banner banner-ok">Everything's filled in. Our team checks new homes within a day, usually much sooner.</div>
+              <div className="banner banner-ok">Everything's filled in. Your home goes live the moment you publish; our team looks it over afterwards.</div>
             )}
             <p className="small muted" style={{ margin: 0 }}>
-              After approval your home goes live without a tour. Shoot the 360° tour next to get the <b>Verified tour</b> badge.
+              It goes live without a tour. Shoot the tour next to get the <b>Verified tour</b> badge and more enquiries.
             </p>
-          </div>
+          </div>}
         </div>
       )}
 
@@ -507,12 +515,12 @@ export function ListingForm({ initial, localities, initialMissing, today }: Prop
           {step > 1 ? <button type="button" className="btn btn-ghost" onClick={() => goTo(step - 1)}>Back</button> : null}
           {step < 5 ? (
             <button type="button" className="btn btn-primary" onClick={() => goTo(step + 1)}>Next: {steps[step]}</button>
-          ) : isDraft ? (
-            <button type="button" className="btn btn-primary" onClick={submit} disabled={submitting || missing.length > 0}>
-              {submitting ? "Submitting…" : l.status === "rejected" ? "Resubmit for review" : "Submit for review"}
+          ) : isDraft && !admin ? (
+            <button type="button" className="btn btn-primary" onClick={submit} disabled={submitting || missing.some((m) => m !== "title")}>
+              {submitting ? "Publishing…" : l.status === "rejected" ? "Publish again" : "Publish my home"}
             </button>
           ) : (
-            <Link href={`/owner/listings/${l.id}`} className="btn btn-primary" onClick={() => void flush()}>Done</Link>
+            <Link href={back} className="btn btn-primary" onClick={() => void flush()}>Done</Link>
           )}
         </div>
       </div>

@@ -8,8 +8,9 @@ const QUICK_NOTES = [
   "Please remove phone numbers or links from the description.",
 ];
 
-// Approve, or send back with a note (written in the page, no browser pop-up).
-export function ReviewButtons({ id }: { id: number }) {
+// Part 33: a live home is "Looks good" (marks it reviewed); a home still waiting is "Approve and publish". Either can be
+// sent back with a note (written in the page, no browser pop-up), which hides it until the owner fixes it.
+export function ReviewButtons({ id, status = "pending_review", reviewed = false }: { id: number; status?: string; reviewed?: boolean }) {
   const [mode, setMode] = useState<"idle" | "reject">("idle");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
@@ -53,8 +54,14 @@ export function ReviewButtons({ id }: { id: number }) {
   return (
     <div className="stack">
       <div className="row">
-        <button className="btn btn-primary" onClick={() => send("approve")} disabled={busy}>{busy ? "Approving…" : "Approve and publish"}</button>
-        <button className="btn btn-ghost" onClick={() => setMode("reject")} disabled={busy}>Send back for changes</button>
+        {status === "pending_review" ? (
+          <button className="btn btn-primary" onClick={() => send("approve")} disabled={busy}>{busy ? "Approving…" : "Approve and publish"}</button>
+        ) : (status === "live" || status === "paused") && !reviewed ? (
+          <button className="btn btn-primary" onClick={() => send("approve")} disabled={busy}>{busy ? "Saving…" : "Looks good"}</button>
+        ) : null}
+        {["pending_review", "live", "paused"].includes(status) ? (
+          <button className="btn btn-ghost" onClick={() => setMode("reject")} disabled={busy}>Send back for changes</button>
+        ) : null}
       </div>
       {error ? <p className="error-text" role="alert">{error}</p> : null}
     </div>

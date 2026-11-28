@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/`, changeFrequency: "daily", priority: 1 },
     { url: `${base}/rent`, changeFrequency: "hourly", priority: 0.9 },
     { url: `${base}/how-to-shoot`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${base}/3d`, changeFrequency: "weekly", priority: 0.6 },
     ...localities.map((l) => ({ url: `${base}/rent?locality=${l.slug}`, changeFrequency: "daily" as const, priority: 0.7 })),
     ...homes.map((h) => ({ url: `${base}/listing/${h.id}`, lastModified: h.updated_at, changeFrequency: "weekly" as const, priority: 0.8 })),
   ];

@@ -302,3 +302,7 @@
 
 /* Part 30: "Also host short stays" in the listing form */
 .stay-also{border-top:1px solid var(--line);padding-top:16px}
+
+/* Part 33: the admin listings dashboard */
+.admin-review-grid{display:grid;gap:16px}
+@media (min-width:900px){.admin-review-grid{grid-template-columns:repeat(3,1fr);align-items:start}}

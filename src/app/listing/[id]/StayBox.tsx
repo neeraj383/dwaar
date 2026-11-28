@@ -12,9 +12,9 @@ type Props = {
   maxGuests: number; checkin: string; loggedIn: boolean; needsName: boolean; today: string;
 };
 
-export function StayBox(props: Props) {
+export function StayBox({ label = "Check dates and book", ...props }: Props & { label?: string }) {
   const [open, setOpen] = useState(false);
   return open ? <StayBooker {...props} /> : (
-    <button type="button" className="btn btn-primary btn-block" onClick={() => setOpen(true)}>Check dates and book</button>
+    <button type="button" className="btn btn-primary btn-block" onClick={() => setOpen(true)}>{label}</button>
   );
 }

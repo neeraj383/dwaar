@@ -29,7 +29,7 @@ export function OwnerActions({ id, moves, today }: { id: number; moves: Move[]; 
       return;
     }
     // Sending a home for review is a big step: a moment of confetti before the page shows its new status (Part 26).
-    if (move.to === "pending_review") {
+    if (move.to === "pending_review" || move.label.startsWith("Publish")) {
       celebrate(document.activeElement);
       window.setTimeout(() => { window.location.reload(); }, 1200);
       return;

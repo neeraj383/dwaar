@@ -18,15 +18,18 @@ export const GET = route<Ctx>(async (req, ctx) => {
   if (!/^\d+\/\d+\/[\w.-]+$/.test(key)) throw new AuthError("Not found.", 404);
   const row = db()
     .prepare(
-      `SELECT t.status AS tour_status, l.status AS listing_status, l.under_review, l.owner_id
+      `SELECT t.status AS tour_status, l.status AS listing_status, l.under_review, l.owner_id,
+         (SELECT showcase FROM scene_3d WHERE scene_id = k.scene_id) AS showcase
        FROM (SELECT scene_id FROM scene_frames WHERE lg_key = ? OR sm_key = ? UNION SELECT scene_id FROM scene_3d WHERE splat_key = ?) k
        JOIN scenes s ON s.id = k.scene_id JOIN tours t ON t.id = s.tour_id JOIN listings l ON l.id = t.listing_id LIMIT 1`,
     )
     // A .ksplat (the packed copy of a room's .splat) follows the rules of its .splat.
-    .get(key, key, key.replace(/\.ksplat$/, ".splat")) as { tour_status: string; listing_status: string; under_review: number; owner_id: number } | undefined;
+    .get(key, key, key.replace(/\.ksplat$/, ".splat")) as { tour_status: string; listing_status: string; under_review: number; owner_id: number; showcase: number | null } | undefined;
   if (!row) throw new AuthError("Not found.", 404);
 
-  const isPublic = row.tour_status === "published" && row.listing_status === "live" && !row.under_review;
+  // Part 33: a room our team put in the 3D showcase is public too (its model and its pictures), whatever the home's status.
+  const published = row.tour_status === "published" && row.listing_status === "live" && !row.under_review;
+  const isPublic = published || row.showcase === 1;
   if (!isPublic) {
     const user = await getCurrentUser();
     if (!user || (user.id !== row.owner_id && !user.admin_role)) throw new AuthError("Not found.", 404);
@@ -40,7 +43,8 @@ export const GET = route<Ctx>(async (req, ctx) => {
     "content-type": type,
     "accept-ranges": "bytes",
     // Published tour files never change (a new tour gets new paths), so phones can keep them.
-    "cache-control": isPublic ? "public, max-age=31536000, immutable" : "private, no-store",
+    // A showcase room can be taken out again, so it's cached for a short while only.
+    "cache-control": published ? "public, max-age=31536000, immutable" : isPublic ? "public, max-age=600" : "private, no-store",
     "x-content-type-options": "nosniff",
   };
 

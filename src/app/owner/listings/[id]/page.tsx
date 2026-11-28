@@ -24,13 +24,13 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Your home" };
 
 const STATUS_HELP: Record<ListingStatus, string> = {
-  draft: "Only you can see this. Finish the steps and submit it for review.",
+  draft: "Only you can see this. Finish the steps and publish it: it goes live straight away.",
   pending_review: "Our team is checking your home. This usually takes less than a day.",
   live: "Renters can find and share your home.",
   paused: "Hidden from renters. Resume any time.",
   rented: "Congratulations! Hidden from renters. Relist when it's free again.",
   expired: "Hidden because we didn't hear back about availability. Relist to show it again.",
-  rejected: "Our team asked for a few changes before this can go live.",
+  rejected: "Hidden from renters: our team asked for a few changes. Make them and publish again.",
 };
 
 // What the tour card says for each tour state.
@@ -66,7 +66,8 @@ export default async function OwnerListingPage({ params, searchParams }: {
   const history = db()
     .prepare("SELECT from_status, to_status, note, at FROM listing_status_history WHERE listing_id = ? ORDER BY id DESC LIMIT 20")
     .all(l.id) as { from_status: string | null; to_status: ListingStatus; note: string | null; at: string }[];
-  const moves = ownerMovesFrom(l.status).filter((m) => m.to !== "pending_review");
+  // Publishing happens from the form's last step (it checks nothing is missing first).
+  const moves = ownerMovesFrom(l.status).filter((m) => m.to !== "pending_review" && !(m.to === "live" && (l.status === "draft" || l.status === "rejected")));
   // The newest tour and how many of its rooms have files (shown on the tour card).
   const tour = db()
     .prepare(
@@ -96,7 +97,7 @@ export default async function OwnerListingPage({ params, searchParams }: {
         <Link href="/owner" className="small">← My homes</Link>
 
         {submitted ? (
-          <div className="banner banner-ok" role="status">Submitted! We'll check it and let you know, usually within a day.</div>
+          <div className="banner banner-ok" role="status">Your home is live! Renters can find it now. Our team looks over new homes and may suggest changes.</div>
         ) : null}
 
         <div>
@@ -109,7 +110,7 @@ export default async function OwnerListingPage({ params, searchParams }: {
           steps={[
             { label: "Details", done: missing.length === 0 || l.status !== "draft" },
             { label: "Tour", done: tour?.status === "published", note: tour?.status === "draft" ? `${tour.done}/${tour.rooms} rooms` : tour?.status === "processing" ? "building" : tour?.status === "ready" ? "check it" : undefined },
-            { label: "Review", done: ["live", "paused", "rented", "expired"].includes(l.status), note: l.status === "pending_review" ? "with our team" : l.status === "rejected" ? "changes asked" : undefined },
+            { label: "Published", done: ["live", "paused", "rented", "expired"].includes(l.status), note: l.status === "pending_review" ? "with our team" : l.status === "rejected" ? "changes asked" : undefined },
             { label: "Live", done: l.status === "live" },
           ]}
         />

@@ -23,6 +23,7 @@ const TRUST: { icon: React.ReactNode; title: MessageKey; text: MessageKey }[] = 
 // label: a message key, or plain text for BHK sizes (the same in every language).
 const CATEGORIES: { label: MessageKey | string; href: string; icon: React.ReactNode }[] = [
   { label: "cat.verified", href: "/rent?verified=1", icon: <ShieldCheck size={22} /> },
+  { label: "cat.threeD", href: "/3d", icon: <Spin360 size={22} /> }, // Part 33: the 3D showcase
   { label: "cat.tour", href: "/rent?tour=1", icon: <Spin360 size={22} /> },
   { label: "1 BHK", href: "/rent?bhk=1", icon: <Bed size={22} /> },
   { label: "2 BHK", href: "/rent?bhk=2", icon: <Bed size={22} /> },

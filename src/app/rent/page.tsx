@@ -3,7 +3,7 @@ import { ListingCard } from "@/components/ListingCard";
 import { getCurrentUser } from "@/lib/auth";
 import { SaveSearchButton } from "@/components/SaveSearchButton";
 import { getT } from "@/lib/i18n/server";
-import { LOCALES, isLocale, translator as translatorFor } from "@/lib/i18n";
+import { LOCALES, isLocale, subset, translator as translatorFor } from "@/lib/i18n";
 import { CITIES } from "@/lib/places";
 import { allLocalities } from "@/lib/queries";
 import { PAGE_SIZE, findPlace, searchListings } from "@/lib/search";
@@ -59,7 +59,7 @@ export default async function Rent({ searchParams }: { searchParams: SP }) {
           <Link key={d} href={`/rent${toQuery({ q: f.q, locality: f.locality, radius: f.radius, bhk: f.bhk, deal: d })}`} aria-current={f.deal === d ? "page" : undefined}>{label}</Link>
         ))}
       </nav>
-      <SearchControls filters={f} suggestions={suggestions} view={view} hasPlace={!!place} />
+      <SearchControls filters={f} suggestions={suggestions} view={view} hasPlace={!!place} msgs={locale === "en" ? undefined : subset(locale, ["flt.", "sort.", "ess.", "face."])} />
 
       {suggest ? (
         <form action="/api/lang" method="post" className="lang-suggest" lang={LOCALES[suggest].html}>

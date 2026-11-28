@@ -12,9 +12,12 @@ import { todayIN } from "./time";
 
 type Actor = "owner" | "admin" | "system";
 
+// Part 33 (agreed with the user 2026-11-28: "live at once, reviewed after"): an owner publishes a complete home
+// straight to live; our team reviews live homes afterwards (reviewed_at) and can edit, send back or take them down.
+// Homes left waiting in review from before can still be approved.
 const MOVES: Record<string, { by: Actor; label: string }> = {
-  "draft>pending_review": { by: "owner", label: "Submit for review" },
-  "rejected>pending_review": { by: "owner", label: "Resubmit for review" },
+  "draft>live": { by: "owner", label: "Publish" },
+  "rejected>live": { by: "owner", label: "Publish again" },
   "pending_review>live": { by: "admin", label: "Approve" },
   "pending_review>rejected": { by: "admin", label: "Send back for changes" },
   "live>paused": { by: "owner", label: "Pause" },
@@ -67,7 +70,8 @@ export function changeListingStatus(
     const sets: string[] = ["status = ?", "updated_at = ?"];
     const args: (string | number | null)[] = [to, now];
 
-    if (to === "pending_review") {
+    // Publishing needs a complete home (the same list the form shows).
+    if (to === "pending_review" || (to === "live" && (l.status === "draft" || l.status === "rejected"))) {
       const missing = missingForSubmit(l);
       if (missing.length) throw new AuthError(`Almost there. Please add: ${missing.join(", ")}.`, 400);
       sets.push("review_note = NULL", "needs_owner_check = 0");
@@ -78,11 +82,13 @@ export function changeListingStatus(
       sets.push("review_note = ?");
       args.push(note);
     }
-    if (to === "live" && actor.kind === "admin") {
+    if (to === "live" && (actor.kind === "admin" || l.status === "draft" || l.status === "rejected")) {
       const o = conn.prepare("SELECT blocked, deletion_requested_at, deleted_at FROM users WHERE id = ?").get(l.owner_id) as { blocked: number; deletion_requested_at: string | null; deleted_at: string | null };
       if (o.blocked || o.deletion_requested_at || o.deleted_at) throw new AuthError("The owner's account is blocked or closed, so this home can't go live.", 409);
     }
     if (to === "rejected" || to === "expired") sets.push("under_review = 0");
+    if (to === "live" && actor.kind === "admin") { sets.push("reviewed_at = ?", "reviewed_by = ?"); args.push(now, actor.userId); }
+    if (to === "live" && actor.kind === "owner" && (l.status === "draft" || l.status === "rejected")) sets.push("reviewed_at = NULL", "reviewed_by = NULL", "review_note = NULL", "needs_owner_check = 0");
     if (to === "live") {
       sets.push("availability_asked_at = NULL");
       sets.push("last_confirmed_at = ?");

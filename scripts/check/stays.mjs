@@ -45,10 +45,10 @@ export default async function stays(ctx) {
     title: "Quiet rooms a short walk from the ghats", description: "Two clean rooms in a family house, close to the temple and ghats, with early check-in for darshan.",
   });
   ok(r.status === 200 && r.body.missing.length === 0, `a stay home in Varanasi is complete (${r.body.missing?.join(", ")})`);
-  r = await call(host.cookie, "POST", `/api/owner/listings/${id}/status`, { to: "pending_review" });
-  ok(r.status === 200, "the host sends it for review");
+  r = await call(host.cookie, "POST", `/api/owner/listings/${id}/status`, { to: "live" });
+  ok(r.status === 200 && r.body.status === "live", "the host publishes it: the stay home is live");
   r = await call(admin.cookie, "POST", `/api/admin/listings/${id}/review`, { action: "approve" });
-  ok(r.status === 200, "approved: the stay home is live");
+  ok(r.status === 200, "our team marks it reviewed");
 
   // The home page and search.
   let p = await page(guest.cookie, `/listing/${id}`);

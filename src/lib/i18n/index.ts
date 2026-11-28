@@ -39,3 +39,12 @@ export function translator(locale: Locale): T {
 
 // The placeholders a message uses, for the tests: every language must use the same ones as English.
 export const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+
+// Part 33: the translated messages a client component needs (by key prefix), so the server can hand them over as a
+// prop and no dictionary is ever downloaded. Missing ones come back in English.
+export function subset(locale: Locale, prefixes: string[]): Record<string, string> {
+  const t = translator(locale);
+  const out: Record<string, string> = {};
+  for (const k of Object.keys(en) as MessageKey[]) if (prefixes.some((p) => k.startsWith(p))) out[k] = t(k);
+  return out;
+}

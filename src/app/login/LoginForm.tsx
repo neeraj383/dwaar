@@ -3,10 +3,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 // fixedIntent (Part 29): each front door already knows who you are, so the choice is hidden; title and lead are its words.
-type Props = { next: string; intent: "renter" | "owner"; devMode: boolean; fixedIntent?: boolean; title?: string; lead?: string };
+// msgs (Part 33): the form's words in the visitor's language (login.* keys), from the server.
+type Props = { next: string; intent: "renter" | "owner"; devMode: boolean; fixedIntent?: boolean; title?: string; lead?: string; msgs?: Record<string, string> };
 
 // Two steps on one card: 1) mobile number and consent, 2) the 6-digit code.
-export function LoginForm({ next, intent: initialIntent, devMode, fixedIntent = false, title = "Log in or sign up", lead = "One code to your mobile. No password to remember." }: Props) {
+export function LoginForm({ next, intent: initialIntent, devMode, fixedIntent = false, title = "Log in or sign up", lead = "One code to your mobile. No password to remember.", msgs = {} }: Props) {
+  const m = (k: string, fallback: string) => msgs[k] ?? fallback;
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -35,8 +37,8 @@ export function LoginForm({ next, intent: initialIntent, devMode, fixedIntent = 
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
     });
-    const data = await res.json().catch(() => ({ error: "Network problem. Please try again." }));
-    if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+    const data = await res.json().catch(() => ({ error: m("login.errNet", "Network problem. Please try again.") }));
+    if (!res.ok) throw new Error(data.error || m("login.errGeneric", "Something went wrong. Please try again."));
     return data;
   }
 
@@ -45,11 +47,11 @@ export function LoginForm({ next, intent: initialIntent, devMode, fixedIntent = 
     setError("");
     const digits = phone.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
     if (!/^[6-9]\d{9}$/.test(digits)) {
-      setError("Enter a 10-digit mobile number that starts with 6, 7, 8 or 9.");
+      setError(m("login.errPhone", "Enter a 10-digit mobile number that starts with 6, 7, 8 or 9."));
       return;
     }
     if (!consent) {
-      setError("Please accept the Terms and Privacy Notice to continue.");
+      setError(m("login.errConsent", "Please accept the Terms and Privacy Notice to continue."));
       return;
     }
     setBusy(true);
@@ -70,7 +72,7 @@ export function LoginForm({ next, intent: initialIntent, devMode, fixedIntent = 
     e.preventDefault();
     setError("");
     if (!/^\d{6}$/.test(code)) {
-      setError("The code has 6 digits. Please check the SMS.");
+      setError(m("login.errCode", "The code has 6 digits. Please check the SMS."));
       return;
     }
     setBusy(true);
@@ -109,7 +111,7 @@ export function LoginForm({ next, intent: initialIntent, devMode, fixedIntent = 
           </fieldset>}
 
           <label className="field">
-            <span>Mobile number</span>
+            <span>{m("login.mobile", "Mobile number")}</span>
             <div className="input-prefix">
               <b>+91</b>
               <input
@@ -124,43 +126,42 @@ export function LoginForm({ next, intent: initialIntent, devMode, fixedIntent = 
                 aria-describedby="phone-help"
               />
             </div>
-            <div id="phone-help" className="help">We'll send a 6-digit code by SMS. Your number stays hidden from owners.</div>
+            <div id="phone-help" className="help">{m("login.smsNote", "We'll send a 6-digit code by SMS. Your number stays hidden from owners.")}</div>
           </label>
 
           <label className="check">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span>
-              I agree to the <Link href="/terms" target="_blank">Terms</Link> and the{" "}
-              <Link href="/privacy" target="_blank">Privacy Notice</Link>. My number is used to log me in and to
-              connect me with owners or renters on this app.
+              {m("login.agree1", "I agree to the")} <Link href="/terms" target="_blank">{m("login.terms", "Terms")}</Link> {m("login.agree2", "and the")}{" "}
+              <Link href="/privacy" target="_blank">{m("login.privacy", "Privacy Notice")}</Link>{m("login.stop", ".")} {m("login.consentTail", "My number is used to log me in and to connect me with owners or renters on this app.")}
             </span>
           </label>
 
           {error ? <p className="error-text" role="alert">{error}</p> : null}
           <button className="btn btn-primary btn-lg btn-block" disabled={busy}>
-            {busy ? "Sending…" : "Send code"}
+            {busy ? m("login.sending", "Sending…") : m("login.send", "Send code")}
           </button>
         </form>
       ) : (
         <form onSubmit={verify} className="stack" noValidate>
           <div>
-            <h1 style={{ fontSize: "1.6rem" }}>Enter the code</h1>
+            <h1 style={{ fontSize: "1.6rem" }}>{m("login.enter", "Enter the code")}</h1>
             <p className="muted">
-              Sent to +91 {phone.replace(/\D/g, "").slice(-10)}.{" "}
+              {m("login.sentTo", "Sent to {phone}.").replace("{phone}", `+91 ${phone.replace(/\D/g, "").slice(-10)}`)}{" "}
               <button type="button" className="linklike" onClick={() => { setStep("phone"); setError(""); }}>
-                Change number
+                {m("login.change", "Change number")}
               </button>
             </p>
           </div>
 
           {devMode && devCode ? (
             <div className="banner banner-dev" role="status">
-              Test mode: no SMS is sent. Your code is <b>{devCode}</b>
+              {m("login.test", "Test mode: no SMS is sent. Your code is")} <b>{devCode}</b>
             </div>
           ) : null}
 
           <label className="field">
-            <span className="sr-only">6-digit code</span>
+            <span className="sr-only">{m("login.code", "6-digit code")}</span>
             <input
               ref={codeRef}
               className="input otp-input"
@@ -176,7 +177,7 @@ export function LoginForm({ next, intent: initialIntent, devMode, fixedIntent = 
 
           {error ? <p className="error-text" role="alert">{error}</p> : null}
           <button className="btn btn-primary btn-lg btn-block" disabled={busy}>
-            {busy ? "Checking…" : "Verify and continue"}
+            {busy ? m("login.checking", "Checking…") : m("login.verify", "Verify and continue")}
           </button>
           <button
             type="button"
@@ -184,7 +185,7 @@ export function LoginForm({ next, intent: initialIntent, devMode, fixedIntent = 
             disabled={busy || resendIn > 0}
             onClick={() => sendCode()}
           >
-            {resendIn > 0 ? `Send a new code in ${resendIn}s` : "Send a new code"}
+            {resendIn > 0 ? m("login.resendIn", "Send a new code in {s}s").replace("{s}", String(resendIn)) : m("login.resend", "Send a new code")}
           </button>
         </form>
       )}

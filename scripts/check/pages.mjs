@@ -91,6 +91,12 @@ export default async function pages(ctx) {
     const cr = contrast(fg, bg);
     ok(cr >= 4.5, `dark mode: contrast ${cr.toFixed(2)}:1 for ${use}`);
   }
+  // Part 33: the saffron header band (dark ink over the whole gradient, the tagline, white on the indigo Log in).
+  for (const [fg, bg, use] of [["#1c1b29", "#f29f05", "ink on the header's deepest saffron"], ["#1c1b29", "#ffc65c", "ink on the header's lightest saffron"], ["#4a2c00", "#f29f05", "the tagline on the header"], ["#ffffff", token("brand"), "white on the indigo Log in button"]]) {
+    const cr = contrast(fg, bg);
+    ok(cr >= 4.5, `saffron header: contrast ${cr.toFixed(2)}:1 for ${use}`);
+  }
+  ok(/\.site-header \{ background: linear-gradient\(105deg, #f29f05/.test(css), "the header is a saffron band");
   ok(/:focus-visible/.test(css), "keyboard focus is styled (:focus-visible)");
   ok(/@media \(prefers-reduced-motion: reduce\)/.test(css), "animations respect 'reduce motion'");
 
@@ -102,11 +108,11 @@ export default async function pages(ctx) {
   const conv = db.prepare("SELECT id FROM conversations WHERE owner_id = 2 LIMIT 1").get()?.id;
   const list = [
     ["", "/"], ["", "/rent"], ["", "/rent?q=hsr&view=map"], ["", `/listing/2`], ["", `/compare?ids=${live.join(",")}`], ["", "/login"],
-    ["", "/privacy"], ["", "/terms"], ["", "/design"], ["", "/how-to-shoot"], ["", "/how-to-shoot/practice"],
+    ["", "/privacy"], ["", "/terms"], ["", "/design"], ["", "/how-to-shoot"], ["", "/how-to-shoot/practice"], ["", "/3d"],
     [renter, "/shortlist"], [renter, "/inbox"], [renter, "/inbox?tab=updates"], [renter, "/visits"], [renter, "/account"], [renter, "/me"], [renter, "/welcome"], [renter, "/plan"], [renter, "/about-you"], [renter, "/searches"], [renter, "/trips"],
     [owner, "/owner"], [owner, "/owner/new"], ["", "/owner/login"], [owner, "/owner/listings/2"], [owner, "/owner/listings/2/visit-times"], [owner, "/owner/listings/2/edit"],
     [owner, "/owner/listings/2/tour"], [owner, "/owner/leads"], ...(conv ? [[owner, `/inbox/${conv}`]] : []),
-    [admin, "/admin"], [admin, "/admin/listings"], [admin, "/admin/reports"], [admin, "/admin/users"], [admin, "/admin/audit"], [admin, "/admin/import"], [admin, "/admin/system"],
+    [admin, "/admin"], [admin, "/admin/listings"], [admin, "/admin/listings?tab=all"], [admin, "/admin/listings/2"], [admin, "/admin/reports"], [admin, "/admin/users"], [admin, "/admin/audit"], [admin, "/admin/import"], [admin, "/admin/system"],
   ];
   for (const [cookie, p] of list) {
     const r = await page(cookie, p);

@@ -289,6 +289,27 @@ export default async function capture(ctx) {
     ok(r.status === 404, "before publishing, the 3D file is private");
     r = await call(rohan.cookie, "GET", room.three.splat);
     ok(r.status === 404, "another owner can't load it");
+    // Part 33: the public 3D showcase.
+    const adminC = (await ctx.login(SEED.admin)).cookie;
+    r = await call(rohan.cookie, "POST", `/api/admin/scene3d/${room.id}`, { showcase: true });
+    ok(r.status === 403, "only our team can put a room in the 3D showcase");
+    r = await call(adminC, "POST", `/api/admin/scene3d/${room.id}`, { showcase: "yes" });
+    ok(r.status === 400, "the showcase switch is on or off");
+    r = await call(adminC, "POST", `/api/admin/scene3d/999999`, { showcase: true });
+    ok(r.status === 404, "an unknown 3D room is refused");
+    r = await call(adminC, "POST", `/api/admin/scene3d/${room.id}`, { showcase: true, title: "Check showcase room" });
+    ok(r.status === 200, "our team puts a finished room in the showcase");
+    let show = await ctx.page("", "/3d");
+    ok(show.status === 200 && show.html.includes("Check showcase room") && show.html.includes(room.three.splat), "the public 3D showcase lists it with its model");
+    ok(!/three\.module|gaussian-splats-3d/.test(show.html), "the showcase page doesn't load the 3D libraries until a room is opened");
+    r = await call("", "GET", room.three.splat);
+    ok(r.status === 200 && !/immutable/.test(r.headers.get("cache-control") ?? ""), "a showcase room's 3D file is public (not cached for ever), even before the tour is published");
+    r = await call(adminC, "POST", `/api/admin/scene3d/${room.id}`, { showcase: false });
+    r = await call("", "GET", room.three.splat);
+    ok(r.status === 404, "taken out of the showcase, it's private again");
+    show = await ctx.page("", "/3d");
+    ok(!show.html.includes("Check showcase room"), "and it leaves the showcase page");
+    ok(db.prepare("SELECT COUNT(*) n FROM admin_audit WHERE action IN ('showcase_on','showcase_off') AND target_id = ?").get(room.id).n === 2, "both switches are in the audit trail");
     r = await call(rohan.cookie, "POST", `/api/owner/listings/${L3}/tour/3d`, { sceneId: room.id });
     ok(r.status === 404, "another owner can't rebuild it");
     r = await call(rohan.cookie, "POST", `/api/owner/listings/${L2}/tour/3d`, { sceneId: scenes[0].id });

@@ -28,6 +28,7 @@ import { addressForRenter, visitForPair } from "@/lib/visits";
 import { listingScoreFor } from "@/lib/listingScoreData";
 import { StayBox } from "./StayBox";
 import { getT } from "@/lib/i18n/server";
+import { subset } from "@/lib/i18n";
 import { STAY_TAGS } from "@/lib/listing";
 import { PER, leadStayPrice, offeredUnits } from "@/lib/stays/display";
 import { todayIN } from "@/lib/time";
@@ -85,7 +86,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
   const l = load((await params).id, true);
   if (!l) notFound();
   const user = await getCurrentUser();
-  const { t } = await getT(); // Part 32
+  const { t, locale } = await getT(); // Part 32
   // Hidden while reports are checked: renters see a short notice; the owner and our team still see the page.
   if (l.under_review && user?.id !== l.owner_id && !user?.admin_role) {
     return (
@@ -129,17 +130,17 @@ export default async function ListingPage({ params, searchParams }: Props) {
       <dl className="bill">
         {stayUnits.map((u) => {
           const rate = u === "hour" ? stayPrices.price_hour : u === "night" ? stayPrices.price_night : stayPrices.price_month;
-          return <div key={u}><dt>{u === "hour" ? `By the hour (at least ${stayPrices.min_hours})` : u === "night" ? "By the night" : "By the month"}</dt><dd>{rupees(rate ?? 0)} <small className="muted">{PER[u]}</small></dd></div>;
+          return <div key={u}><dt>{u === "hour" ? t("stay.byHourMin", { n: stayPrices.min_hours }) : u === "night" ? t("stay.byNight") : t("stay.byMonth")}</dt><dd>{rupees(rate ?? 0)} <small className="muted">{t(`per.${u}`)}</small></dd></div>;
         })}
-        <div><dt>Guests</dt><dd>Up to {l.max_guests ?? 2}</dd></div>
-        <div><dt>Check-in · check-out</dt><dd>{l.checkin_time ?? "12:00"} · {l.checkout_time ?? "11:00"}</dd></div>
+        <div><dt>{t("stay.guests")}</dt><dd>{t("stay.upTo", { n: l.max_guests ?? 2 })}</dd></div>
+        <div><dt>{t("stay.inOut")}</dt><dd>{l.checkin_time ?? "12:00"} · {l.checkout_time ?? "11:00"}</dd></div>
       </dl>
       {stayTags.length ? <div className="row">{stayTags.map((t) => STAY_TAGS[t] ? <span key={t} className="chip chip-brand">{STAY_TAGS[t]}</span> : null)}</div> : null}
       {isOwner ? null : (
         <StayBox listingId={l.id} units={stayUnits} prices={stayPrices} maxGuests={l.max_guests ?? 2} checkin={l.checkin_time ?? "12:00"}
-          loggedIn={!!user} needsName={!!user && !user.name} today={todayIN()} />
+          loggedIn={!!user} needsName={!!user && !user.name} today={todayIN()} label={t("stay.check")} />
       )}
-      <p className="tiny muted" style={{ margin: 0 }}>The host confirms each request. You pay at the home, never in advance.</p>
+      <p className="tiny muted" style={{ margin: 0 }}>{t("stay.note")}</p>
     </div>
   ) : null;
   const shareUrl = `${process.env.PUBLIC_URL || "http://localhost:3000"}/listing/${l.id}`;
@@ -292,6 +293,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
                 activeVisit={stayOnly ? null : activeVisit}
                 visits={!stayOnly}
                 labels={{ book: stayOnly ? "" : t("ld.bookVisit"), message: t("ld.message"), openChat: t("ld.openChat"), private: t("ld.phonePrivate") }}
+                msgs={locale === "en" ? undefined : subset(locale, ["vis."])}
               />
             )}
             <SaveButton listingId={l.id} saved={user ? savedIds(user.id).has(l.id) : null} variant="full" />

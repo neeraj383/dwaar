@@ -5,6 +5,7 @@ import { Calendar, Camera, Chat, Lock, Rupee, ShieldCheck } from "@/components/I
 import { LoginForm } from "@/app/login/LoginForm";
 import "./auth.css";
 import { getT } from "@/lib/i18n/server";
+import { subset } from "@/lib/i18n";
 
 // The two front doors (Part 29): /login for people looking for a home (rent, buy or stay) and /owner/login for people
 // listing one. Same phone-code login underneath; each has its own picture, words and destination.
@@ -39,7 +40,7 @@ const DOORS = {
 
 export async function AuthPage({ door, next }: { door: keyof typeof DOORS; next: string }) {
   // Part 32: the seekers' door speaks the visitor's language (the listers' door and the form stay English for now).
-  const { t } = await getT();
+  const { t, locale } = await getT();
   const base = DOORS[door];
   const d = door === "seeker" ? {
     ...base, welcome: t("auth.welcome"), sub: t("auth.sub"), title: t("auth.title"), lead: t("auth.lead"),
@@ -62,7 +63,7 @@ export async function AuthPage({ door, next }: { door: keyof typeof DOORS; next:
         </div>
       </aside>
       <div className="auth-form">
-        <LoginForm next={next} intent={door === "lister" ? "owner" : "renter"} fixedIntent title={d.title} lead={d.lead} devMode={otpMode() === "dev"} />
+        <LoginForm next={next} intent={door === "lister" ? "owner" : "renter"} fixedIntent title={d.title} lead={d.lead} devMode={otpMode() === "dev"} msgs={locale === "en" ? undefined : subset(locale, ["login."])} />
         <p className="auth-switch"><Link href={`${d.other.href}${next && next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`}>{d.other.text} →</Link></p>
         <p className="auth-foot">
           We never ask for money before a visit. <a href="/terms">Terms</a> · <a href="/privacy">Privacy notice</a>

@@ -698,4 +698,20 @@ export const migrations: Migration[] = [
     CREATE INDEX idx_saved_searches_alert ON saved_searches(alert, alerted_until);
     `,
   },
+  {
+    id: 17,
+    name: "live at once, reviewed after; 3D rooms in the public showcase",
+    sql: `
+    -- Part 33: owners publish straight to live; our team reviews afterwards. Homes approved under the old rule
+    -- (review first) count as reviewed.
+    ALTER TABLE listings ADD COLUMN reviewed_at TEXT;
+    ALTER TABLE listings ADD COLUMN reviewed_by INTEGER REFERENCES users(id);
+    UPDATE listings SET reviewed_at = COALESCE(published_at, updated_at) WHERE status IN ('live','paused','rented','expired');
+    CREATE INDEX idx_listings_review ON listings(status, reviewed_at);
+
+    -- A 3D room our team chose for the public 3D showcase page (/3d): its model files are public while this is on.
+    ALTER TABLE scene_3d ADD COLUMN showcase INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE scene_3d ADD COLUMN showcase_title TEXT;
+    `,
+  },
 ];

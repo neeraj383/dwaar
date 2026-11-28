@@ -117,11 +117,6 @@ main:focus { outline: none; }
 .logo small { display: block; font-family: var(--font-body); font-weight: 500; font-size: 0.68rem; color: var(--brass-on-dark); letter-spacing: 0.02em; margin-top: -3px; }
 .nav { margin-left: auto; display: flex; align-items: center; gap: 4px; }
 .nav a:not(.btn) { text-decoration: none; color: var(--on-brand); font-weight: 500; padding: 10px 12px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center; }
-.nav a:not(.btn):hover { background: rgba(255, 255, 255, 0.1); }
-.site-header .btn-primary { background: var(--brass-on-dark); color: var(--header); }
-.site-header .btn-primary:hover { background: #ffd685; box-shadow: none; }
-.site-header .btn-ghost { color: var(--on-brand); border-color: rgba(255, 255, 255, 0.35); }
-.site-header .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); }
 .nav .btn { min-height: 44px; }
 .nav a.nav-hide-sm { display: none; }
 @media (min-width: 640px) { .nav a.nav-hide-sm { display: inline-flex; } }
@@ -711,14 +706,7 @@ h2 { font-weight: 650; font-size: clamp(1.3rem, 3vw, 1.65rem); }
 .site-header { background: rgba(255, 255, 255, 0.94); -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px); color: var(--ink); box-shadow: 0 1px 0 var(--line); }
 .site-header :focus-visible { outline-color: var(--brand); }
 .site-header .wrap { height: 72px; gap: 14px; }
-.logo { color: var(--ink); }
-.logo small { color: var(--brass-ink); }
-.nav a:not(.btn) { color: var(--ink); font-weight: 550; }
-.nav a:not(.btn):hover { background: var(--surface-2); }
-.site-header .btn-primary { background: var(--brand); color: #fff; }
-.site-header .btn-primary:hover { background: var(--brand-strong); box-shadow: none; }
-.site-header .btn-ghost { color: var(--ink); border-color: var(--line-strong); }
-.site-header .btn-ghost:hover { background: var(--surface-2); }
+.nav a:not(.btn) { font-weight: 550; }
 @supports (animation-timeline: scroll()) {
   .site-header { animation: hdr-shadow linear both; animation-timeline: scroll(); animation-range: 0 80px; }
 }
@@ -893,7 +881,7 @@ h2 { font-weight: 650; font-size: clamp(1.3rem, 3vw, 1.65rem); }
 /* Part 26: colour and motion. Soft warm light behind every page, a gold sheen across the main buttons, the hero's
    gold words catching the light, a slowly drifting gradient on dark bands, and pages that fade in. The global
    "reduce motion" rule above switches all of it off. */
-body { background: radial-gradient(900px 340px at 6% -140px, rgb(242 159 5 / 0.12), transparent 70%) no-repeat, radial-gradient(760px 320px at 96% -150px, rgb(43 47 122 / 0.08), transparent 70%) no-repeat, var(--bg); }
+body { background: radial-gradient(900px 420px at 6% -120px, rgb(242 159 5 / 0.24), transparent 70%) no-repeat, radial-gradient(760px 360px at 96% -140px, rgb(255 198 92 / 0.22), transparent 70%) no-repeat, radial-gradient(1200px 600px at 50% 110%, rgb(242 159 5 / 0.12), transparent 70%) fixed, var(--bg); }
 .btn-primary, .hero3-go { position: relative; overflow: hidden; isolation: isolate; }
 .btn-primary::after, .hero3-go::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%); transform: translateX(-130%); transition: transform 700ms var(--ease); }
 .btn-primary:hover::after, .btn-primary:focus-visible::after, .hero3-go:hover::after, .hero3-go:focus-visible::after { transform: translateX(130%); }
@@ -909,17 +897,25 @@ body { background: radial-gradient(900px 340px at 6% -140px, rgb(242 159 5 / 0.1
 .page-enter { animation: page-in 240ms var(--ease) both; }
 @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* Part 27 (2026-11-27): saffron + indigo. The header is an indigo band again (white text 11.7:1, the search pill
-   stays white), saffron is the call to action, and the page is warm cream. Shadows and glows take the indigo tint. */
-.site-header { background: rgb(43 47 122 / 0.97); color: #fff; box-shadow: 0 1px 0 rgb(0 0 0 / 0.08); }
-.site-header :focus-visible { outline-color: #fff; }
-.logo, .nav a:not(.btn) { color: #fff; }
-.logo small { color: var(--brass-on-dark); }
-.nav a:not(.btn):hover { background: rgb(255 255 255 / 0.12); }
-.site-header .btn-ghost { color: #fff; border-color: rgb(255 255 255 / 0.4); }
-.site-header .btn-ghost:hover { background: rgb(255 255 255 / 0.12); }
-.hdr-search { border-color: transparent; }
-@keyframes hdr-shadow { to { box-shadow: 0 8px 24px rgb(31 34 96 / 0.35); } }
+/* Part 33 (2026-11-28, the user: "more saffron … hues on the header bars, hues on the pages"): the header is a saffron
+   band with dark ink (7.9:1 or more across the gradient) and a thin indigo rule; indigo stays for the Log in button,
+   the search button, links and selected things. The pages get warmer saffron washes and saffron accents. */
+.site-header { background: linear-gradient(105deg, #f29f05 0%, #f7b12e 55%, #ffc65c 100%); color: #1c1b29; box-shadow: inset 0 -3px 0 #2b2f7a; }
+.site-header :focus-visible { outline-color: #1f2260; }
+.logo, .nav a:not(.btn) { color: #1c1b29; }
+.logo small { color: #4a2c00; }
+.nav a:not(.btn):hover { background: rgb(28 27 41 / 0.08); }
+.site-header .btn-primary, .site-header .btn-primary:hover { background: var(--brand); color: #fff; box-shadow: none; }
+.site-header .btn-ghost { color: #1c1b29; border-color: rgb(28 27 41 / 0.35); }
+.site-header .btn-ghost:hover { background: rgb(28 27 41 / 0.08); }
+.hdr-search { border-color: transparent; background: #fffaf1; }
+.site-header .hs-go { background: var(--brand); color: #fff; }
+@keyframes hdr-shadow { to { box-shadow: inset 0 -3px 0 #2b2f7a, 0 8px 24px rgb(138 75 0 / 0.28); } }
+.section-head h2::after { content: ""; display: block; width: 44px; height: 4px; margin-top: 6px; border-radius: 4px; background: linear-gradient(90deg, var(--gold), #ffc65c); }
+.cat svg { color: var(--brass-ink); }
+.locality-chips a:not([aria-current]) { background: var(--brass-tint); border-color: transparent; }
+.bottom-nav a::before { background: var(--gold); }
+.site-footer { border-top: 4px solid var(--gold); }
 :root { --shadow: 0 1px 2px rgb(43 47 122 / 0.06), 0 6px 16px rgb(43 47 122 / 0.07); --shadow-lift: 0 2px 6px rgb(43 47 122 / 0.08), 0 14px 32px rgb(43 47 122 / 0.16); }
 .cp-badge-verified, .chip-verified { background-color: var(--surface); }
 /* Part 27: smooth page changes (view transitions). Pages cross-fade; a home's first card photo and its page's main
@@ -961,3 +957,6 @@ body { background: radial-gradient(900px 340px at 6% -140px, rgb(242 159 5 / 0.1
 .lc-why{font-size:.82rem;color:var(--verified);font-weight:600}
 .theme-toggle{display:inline-flex;align-items:center;gap:8px}.theme-toggle .select{width:auto;min-height:40px;padding:6px 10px}
 .lang-switch{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}.lang-switch .select{width:auto;min-height:40px;padding:6px 10px}.lang-suggest{margin:10px 0 0}
+.lang-menu{position:relative}.lang-menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 10px;border-radius:999px;font-weight:700;color:inherit}.lang-menu summary::-webkit-details-marker{display:none}.lang-menu summary:hover{background:rgb(28 27 41/.08)}
+.lang-list{position:absolute;right:0;top:calc(100% + 6px);z-index:60;display:grid;min-width:210px;padding:6px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lift)}.lang-list button{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.lang-list button:hover,.lang-list button[aria-current]{background:var(--brass-tint)}.lang-list small{color:var(--ink-3)}
+.btn{max-width:100%}.btn-lg{white-space:normal;text-align:center}.owner-band>*{min-width:0}

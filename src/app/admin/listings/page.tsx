@@ -1,91 +1,119 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { AMENITIES, FURNISHING, PROPERTY_TYPES, TENANT_PREFS, bhkLabel, floorLabel, parseJsonList } from "@/lib/listing";
-import { depositMonths, rupees } from "@/lib/money";
+import { DEALS, LISTING_STATUS, bhkLabel, type ListingStatus } from "@/lib/listing";
+import { rupees, rupeesShort } from "@/lib/money";
 import { maskPhone } from "@/lib/phone";
-import { availableLabel, dateTimeIN } from "@/lib/time";
+import { dateTimeIN } from "@/lib/time";
 import { AdminNav } from "@/components/AdminNav";
 import { RULE_LABEL, ruleFlags } from "@/lib/reports";
 import { ReviewButtons } from "./ReviewButtons";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Review queue" };
+export const metadata = { title: "Listings" };
 
 type Row = {
-  id: number; title: string; description: string; property_type: keyof typeof PROPERTY_TYPES; bhk: number; bathrooms: number;
-  rent: number; deposit: number; maintenance: number; area_sqft: number | null; floor: number | null; total_floors: number | null;
-  furnishing: keyof typeof FURNISHING; available_from: string | null; tenant_prefs: string; pets_allowed: number; amenities: string;
-  address_line: string | null; lat: number; lng: number; source: string; updated_at: string;
-  locality_name: string; owner_name: string | null; owner_phone: string; owner_listings: number;
+  id: number; title: string; status: ListingStatus; deal: keyof typeof DEALS; bhk: number; rent: number; maintenance: number;
+  sale_price: number | null; price_night: number | null; under_review: number; reviewed_at: string | null; updated_at: string;
+  published_at: string | null; source: string; locality_name: string | null; owner_name: string | null; owner_phone: string;
 };
+type Tab = "review" | "flagged" | "all";
+const TABS: { key: Tab; label: string }[] = [{ key: "review", label: "To review" }, { key: "flagged", label: "Flagged" }, { key: "all", label: "All homes" }];
 
-// Admin review queue: homes waiting for approval, oldest first. Admins see the exact address to check it.
-export default async function ReviewQueue() {
+const SELECT = `SELECT l.id, l.title, l.status, l.deal, l.bhk, l.rent, l.maintenance, l.sale_price, l.price_night, l.under_review, l.reviewed_at,
+  l.updated_at, l.published_at, l.source, loc.name AS locality_name, u.name AS owner_name, u.phone AS owner_phone
+  FROM listings l JOIN users u ON u.id = l.owner_id LEFT JOIN localities loc ON loc.id = l.locality_id`;
+
+function price(l: Row): string {
+  if (l.deal === "sale" && l.sale_price) return `${rupeesShort(l.sale_price)} for sale`;
+  if (l.deal === "stay" && l.price_night) return `${rupees(l.price_night)} a night`;
+  return `${rupees(l.rent + l.maintenance)} a month`;
+}
+
+// The team's listings dashboard (Part 33: homes go live at once and are reviewed afterwards).
+// To review: live or paused homes nobody has checked yet, plus any still waiting from before. Flagged: open
+// automatic-check or people's reports, or hidden while reports are checked. All: search and filter every home.
+export default async function AdminListings({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string; status?: string }> }) {
   const user = await requireAdmin("/admin/listings");
-
-  const rows = db()
-    .prepare(
-      `SELECT l.*, loc.name AS locality_name, u.name AS owner_name, u.phone AS owner_phone,
-         (SELECT COUNT(*) FROM listings x WHERE x.owner_id = l.owner_id) AS owner_listings
-       FROM listings l JOIN users u ON u.id = l.owner_id LEFT JOIN localities loc ON loc.id = l.locality_id
-       WHERE l.status = 'pending_review' ORDER BY l.updated_at ASC`,
-    )
-    .all() as Row[];
+  const sp = await searchParams;
+  const tab: Tab = sp.tab === "flagged" || sp.tab === "all" ? sp.tab : "review";
+  const q = (sp.q ?? "").trim().slice(0, 60);
+  const status = sp.status && sp.status in LISTING_STATUS ? sp.status : "";
+  const conn = db();
+  const counts = {
+    review: (conn.prepare("SELECT COUNT(*) n FROM listings WHERE status = 'pending_review' OR (status IN ('live','paused') AND reviewed_at IS NULL)").get() as { n: number }).n,
+    flagged: (conn.prepare("SELECT COUNT(*) n FROM listings l WHERE l.under_review = 1 OR EXISTS (SELECT 1 FROM reports r WHERE r.listing_id = l.id AND r.status = 'open')").get() as { n: number }).n,
+    all: (conn.prepare("SELECT COUNT(*) n FROM listings WHERE status != 'draft'").get() as { n: number }).n,
+  };
+  let rows: Row[];
+  if (tab === "review") {
+    rows = conn.prepare(`${SELECT} WHERE l.status = 'pending_review' OR (l.status IN ('live','paused') AND l.reviewed_at IS NULL) ORDER BY COALESCE(l.published_at, l.updated_at) ASC LIMIT 200`).all() as Row[];
+  } else if (tab === "flagged") {
+    rows = conn.prepare(`${SELECT} WHERE l.under_review = 1 OR EXISTS (SELECT 1 FROM reports r WHERE r.listing_id = l.id AND r.status = 'open') ORDER BY l.under_review DESC, l.updated_at DESC LIMIT 200`).all() as Row[];
+  } else {
+    const where = ["1 = 1"]; const args: (string | number)[] = [];
+    if (status) { where.push("l.status = ?"); args.push(status); } else where.push("l.status != 'draft'");
+    if (q) {
+      if (/^#?\d+$/.test(q)) { where.push("l.id = ?"); args.push(Number(q.replace("#", ""))); }
+      else { where.push("(l.title LIKE ? OR loc.name LIKE ? OR u.name LIKE ?)"); args.push(`%${q}%`, `%${q}%`, `%${q}%`); }
+    }
+    rows = conn.prepare(`${SELECT} WHERE ${where.join(" AND ")} ORDER BY l.updated_at DESC LIMIT 200`).all(...args) as Row[];
+  }
   const flags = ruleFlags(rows.map((r) => r.id));
 
   return (
     <div className="wrap page stack">
-      <h1 style={{ fontSize: "1.6rem", margin: 0 }}>Review queue</h1>
+      <h1 style={{ fontSize: "1.6rem", margin: 0 }}>Listings</h1>
       <AdminNav current="review" role={user.admin_role} />
+      <p className="small muted" style={{ margin: 0 }}>New homes go live as soon as their owner publishes them. Check each one here: mark it reviewed, edit it, or send it back with a note.</p>
+      <nav className="deal-tabs" aria-label="Which homes">
+        {TABS.map((t) => <Link key={t.key} href={`/admin/listings?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined}>{t.label} ({counts[t.key]})</Link>)}
+      </nav>
+      {tab === "all" ? (
+        <form className="row" action="/admin/listings" role="search">
+          <input type="hidden" name="tab" value="all" />
+          <label className="sr-only" htmlFor="aq">Search homes</label>
+          <input id="aq" className="input" name="q" defaultValue={q} placeholder="Title, area, owner or #number" style={{ flex: 1, minWidth: 180 }} />
+          <label className="sr-only" htmlFor="as">Status</label>
+          <select id="as" className="select" name="status" defaultValue={status} style={{ width: "auto" }}>
+            <option value="">Any status (not drafts)</option>
+            {Object.entries(LISTING_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+          <button className="btn btn-primary btn-sm" type="submit">Search</button>
+        </form>
+      ) : null}
+
       {!rows.length ? (
         <div className="card empty">
-          <h3>All caught up</h3>
-          <p className="muted">No homes are waiting for review.</p>
+          <h3>{tab === "review" ? "All caught up" : tab === "flagged" ? "Nothing flagged" : "No homes found"}</h3>
+          <p className="muted">{tab === "review" ? "Every live home has been looked over." : tab === "flagged" ? "No open reports or automatic flags." : "Try other words or another status."}</p>
         </div>
-      ) : (
-        rows.map((l) => (
-          <article key={l.id} className="card card-pad stack">
-            <div className="row" style={{ justifyContent: "space-between" }}>
-              <div>
-                <h2 style={{ fontSize: "1.15rem", margin: 0 }}>{l.title}</h2>
-                <p className="muted small" style={{ margin: 0 }}>
-                  #{l.id} · {l.locality_name} · waiting since {dateTimeIN(l.updated_at)}
-                </p>
-              </div>
-              <div className="row">
-                {l.source !== "owner" ? <span className="chip chip-brand">{l.source === "paste" ? "From pasted ad" : "Team import"}</span> : null}
-                <span className="chip">{l.owner_name ?? "No name"} · {maskPhone(l.owner_phone)} · {l.owner_listings} listing{l.owner_listings === 1 ? "" : "s"}</span>
-              </div>
+      ) : rows.map((l) => (
+        <article key={l.id} className="card card-pad stack admin-home">
+          <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div style={{ minWidth: 0 }}>
+              <h2 style={{ fontSize: "1.1rem", margin: 0 }}><Link href={`/admin/listings/${l.id}`}>{l.title || "Untitled home"}</Link></h2>
+              <p className="muted small" style={{ margin: 0 }}>
+                #{l.id} · {DEALS[l.deal] ?? "Rent"} · {bhkLabel(l.bhk)} · {l.locality_name ?? "No area"} · {price(l)} · {l.owner_name ?? "No name"} ({maskPhone(l.owner_phone)})
+              </p>
+              <p className="tiny muted" style={{ margin: 0 }}>{l.published_at ? `Live since ${dateTimeIN(l.published_at)}` : `Updated ${dateTimeIN(l.updated_at)}`}{l.reviewed_at ? ` · reviewed ${dateTimeIN(l.reviewed_at)}` : ""}</p>
             </div>
-            <ul className="summary-list">
-              <li><span>Home</span><span>{bhkLabel(l.bhk)} {PROPERTY_TYPES[l.property_type]?.toLowerCase()} · {FURNISHING[l.furnishing]} · {l.bathrooms} bath{l.area_sqft ? ` · ${l.area_sqft} sq ft` : ""}{l.floor !== null ? ` · ${floorLabel(l.floor, l.total_floors)}` : ""}</span></li>
-              <li><span>Money</span><span>{rupees(l.rent)} rent + {rupees(l.maintenance)} maint. · deposit {rupees(l.deposit)} ({depositMonths(l.rent, l.deposit)})</span></li>
-              <li><span>Move in</span><span>{availableLabel(l.available_from)}</span></li>
-              <li><span>Who can rent</span><span>{parseJsonList(l.tenant_prefs).map((p) => TENANT_PREFS[p as keyof typeof TENANT_PREFS]).join(", ")}{l.pets_allowed ? " · pets OK" : ""}</span></li>
-              <li><span>Amenities</span><span>{parseJsonList(l.amenities).map((a) => AMENITIES[a as keyof typeof AMENITIES]).join(", ") || "None"}</span></li>
-              <li>
-                <span>Exact location (private)</span>
-                <span>
-                  {l.address_line ?? "No address"} ·{" "}
-                  <a href={`https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=17/${l.lat}/${l.lng}`} target="_blank" rel="noopener noreferrer">
-                    open map
-                  </a>
-                </span>
-              </li>
-            </ul>
-            <p style={{ margin: 0, whiteSpace: "pre-line" }}>{l.description}</p>
-            {flags.get(l.id)?.length ? (
-              <div className="banner banner-warn" style={{ display: "block" }}>
-                <b>Automatic checks flagged this home:</b>
-                <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
-                  {flags.get(l.id)!.map((f) => <li key={f.rule}><b>{RULE_LABEL[f.rule] ?? f.rule}.</b> {f.details}</li>)}
-                </ul>
-              </div>
-            ) : null}
-            <ReviewButtons id={l.id} />
-          </article>
-        ))
-      )}
+            <div className="row" style={{ gap: 6 }}>
+              <span className={`chip ${l.status === "live" ? "chip-brand" : l.status === "rejected" ? "chip-danger" : ""}`}>{LISTING_STATUS[l.status]}</span>
+              {l.under_review ? <span className="chip chip-danger">Hidden: reports</span> : null}
+              {(l.status === "live" || l.status === "paused") && !l.reviewed_at ? <span className="chip chip-warn">Not reviewed</span> : null}
+            </div>
+          </div>
+          {flags.get(l.id)?.length ? (
+            <p className="small" style={{ margin: 0, color: "var(--warn-ink)" }}>⚑ {flags.get(l.id)!.map((f) => RULE_LABEL[f.rule] ?? f.rule).join(" · ")}</p>
+          ) : null}
+          <div className="row" style={{ gap: 8 }}>
+            <Link href={`/admin/listings/${l.id}`} className="btn btn-secondary btn-sm">Review and edit</Link>
+            {l.status === "live" && !l.under_review ? <Link href={`/listing/${l.id}`} className="btn btn-ghost btn-sm">Open public page</Link> : null}
+          </div>
+          {tab === "review" ? <ReviewButtons id={l.id} status={l.status} reviewed={!!l.reviewed_at} /> : null}
+        </article>
+      ))}
     </div>
   );
 }

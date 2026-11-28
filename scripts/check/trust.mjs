@@ -86,7 +86,7 @@ export default async function trust(ctx) {
   // ---------- Fake-listing rules ----------
   for (let i = 0; i < 3; i++) ctx.cloneListing(id.Q, { title: `Comparison home ${i + 1}`, locality_id: 1, bhk: 2, rent: 30000, maintenance: 2000, lat: 12.95 + i * 0.01, lng: 77.6 });
   const draft = (o) => ctx.cloneListing(id.O, { status: "draft", published_at: null, last_confirmed_at: null, locality_id: 1, bhk: 2, rent: 28000, maintenance: 2000, title: "Clean test home", description: "Bright 2 BHK, east facing, close to the park.", lat: 12.9 + Math.random() * 0.01, lng: 77.5, ...o });
-  const submit = (lid) => call(c.O, "POST", `/api/owner/listings/${lid}/status`, { to: "pending_review" });
+  const submit = (lid) => call(c.O, "POST", `/api/owner/listings/${lid}/status`, { to: "live" }); // Part 33: publish
   const rulesOf = (lid) => db.prepare("SELECT rule FROM reports WHERE listing_id = ? AND source = 'rule' AND status = 'open'").all(lid).map((x) => x.rule);
   const clean = draft({});
   await submit(clean);
@@ -106,8 +106,9 @@ export default async function trust(ctx) {
   await submit(photo);
   ok(rulesOf(photo).includes("duplicate_photo"), "rule fires: a photo matching another owner's photo");
   ok(rulesOf(photo).includes("bulk_new_owner"), "rule fires: a new owner adding more than 5 homes in a day");
-  ok([cheap, payer, caller, pinned, photo].every((lid) => db.prepare("SELECT status FROM listings WHERE id = ?").get(lid).status === "pending_review"), "rules only flag: the homes still go to review");
-  ok((await page(c.M, "/admin/listings")).html.includes("Automatic checks flagged this home"), "flags show on the review queue");
+  ok([cheap, payer, caller, pinned, photo].every((lid) => db.prepare("SELECT status FROM listings WHERE id = ?").get(lid).status === "live"), "rules only flag: the homes still go live (Part 33)");
+  ok((await page(c.M, "/admin/listings?tab=flagged")).html.includes("Rent far below similar homes"), "flags show on the admin listings dashboard");
+  ok((await page(c.M, `/admin/listings/${cheap}`)).html.includes("Automatic checks flagged"), "and on the home's review page");
 
   // ---------- Rate limits ----------
   let lastNew;
@@ -145,8 +146,9 @@ export default async function trust(ctx) {
   ok((await call(c.O, "GET", "/api/me")).status === 401, "the blocked owner is logged out");
   ok((await call("", "POST", "/api/auth/otp/request", { phone: nums.O })).status === 403, "…and can't log in");
   ok(db.prepare("SELECT COUNT(*) n FROM listings WHERE owner_id = ? AND status = 'live' AND under_review = 0").get(id.O).n === 0, "…and their live homes are hidden");
-  r = await call(sup, "POST", `/api/admin/listings/${cheap}/review`, { action: "approve" });
-  ok(r.status === 409, "a blocked owner's home can't be approved");
+  const waiting = ctx.cloneListing(id.O, { status: "pending_review", title: "Waiting from before" });
+  r = await call(sup, "POST", `/api/admin/listings/${waiting}/review`, { action: "approve" });
+  ok(r.status === 409, "a blocked owner's waiting home can't be approved");
   r = await call(c.Ops, "POST", `/api/admin/users/${id.O}`, { action: "unblock" });
   ok(r.status === 200, "operations unblocks");
   await ctx.otpWait(nums.O);
@@ -210,7 +212,7 @@ export default async function trust(ctx) {
 
   // ---------- Audit trail ----------
   const actions = new Set(db.prepare("SELECT DISTINCT action FROM admin_audit").all().map((x) => x.action));
-  for (const a of ["set_admin_role", "auto_hide", "dismiss_report", "clear_listing", "take_down", "rule_flag", "block_account", "unblock_account", "retry_job", "expire_listing", "deletion_requested", "deletion_cancelled", "erase_account", "approve_listing", "send_back_listing", "import"]) {
+  for (const a of ["set_admin_role", "auto_hide", "dismiss_report", "clear_listing", "take_down", "rule_flag", "block_account", "unblock_account", "retry_job", "expire_listing", "deletion_requested", "deletion_cancelled", "erase_account", "mark_reviewed", "send_back_listing", "import"]) {
     ok(actions.has(a), `audit trail records ${a}`);
   }
   ok((await page(sup, "/admin/audit")).html.includes("Took a home down"), "super-admin reads the audit trail");
