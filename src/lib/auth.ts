@@ -177,6 +177,29 @@ export function verifyOtp(input: VerifyInput, userAgent: string | null): { user:
   }, { commitOn: AuthError });
 }
 
+// The team login (Part 35): signs in our team's account for that name (a super-admin with no phone number: its phone
+// column holds "team:<name>"), making it the first time. The caller has already checked the name and code.
+export function teamSignIn(name: string, userAgent: string | null): { user: User; token: string } {
+  const key = `team:${name.trim().toLowerCase()}`;
+  return tx((conn) => {
+    let user = conn.prepare("SELECT * FROM users WHERE phone = ?").get(key) as User | undefined;
+    if (!user) {
+      const display = name.trim().charAt(0).toUpperCase() + name.trim().slice(1);
+      const r = conn.prepare(`INSERT INTO users (phone, name, role, admin_role, consent_at, created_at, last_login_at, onboarded_at)
+        VALUES (?, ?, 'renter', 'super_admin', ?, ?, ?, ?)`).run(key, display, nowIso(), nowIso(), nowIso(), nowIso());
+      user = conn.prepare("SELECT * FROM users WHERE id = ?").get(Number(r.lastInsertRowid)) as User;
+    } else {
+      if ((user as unknown as { blocked: number }).blocked) throw new AuthError("This team account is blocked.", 403);
+      conn.prepare("UPDATE users SET last_login_at = ?, admin_role = 'super_admin' WHERE id = ?").run(nowIso(), user.id);
+    }
+    const token = crypto.randomBytes(32).toString("base64url");
+    const expires = new Date(Date.now() + SESSION_DAYS * 86_400_000).toISOString();
+    conn.prepare("INSERT INTO sessions (user_id, token_hash, user_agent, created_at, expires_at) VALUES (?, ?, ?, ?, ?)")
+      .run(user.id, hmac(token), userAgent?.slice(0, 200) ?? null, nowIso(), expires);
+    return { user, token };
+  });
+}
+
 function adminPhones(): string[] {
   return (process.env.ADMIN_PHONES || "").split(",").map((s) => s.trim()).filter(Boolean);
 }

@@ -81,7 +81,7 @@ export function MapPicker({ pin, blur, centre, onPick }: Props) {
     if (!ready || !leaflet || !m) return;
     circle.current?.remove();
     circle.current = blur
-      ? leaflet.circle([blur.lat, blur.lng], { radius: 600, color: "#f29f05", weight: 1.5, fillColor: "#f29f05", fillOpacity: 0.12 }).addTo(m)
+      ? leaflet.circle([blur.lat, blur.lng], { radius: 600, color: "#0a7066", weight: 1.5, fillColor: "#0a7066", fillOpacity: 0.12 }).addTo(m)
       : null;
   }, [blur, ready]);
 
@@ -122,7 +122,7 @@ export function MapPicker({ pin, blur, centre, onPick }: Props) {
         </button>
         {blur ? (
           <span className="small muted">
-            <span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 5, background: "#f29f05", opacity: 0.6, marginRight: 6 }} />
+            <span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 5, background: "#0a7066", opacity: 0.6, marginRight: 6 }} />
             Renters see only this circle
           </span>
         ) : null}

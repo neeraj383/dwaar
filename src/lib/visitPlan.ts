@@ -56,7 +56,7 @@ export function sendPlan(user: User, stops: { id: number; slotStart: string }[],
   if (!Array.isArray(stops) || stops.length < 1 || stops.length > MAX_PLAN_HOMES) throw new AuthError("Plan the day again, then send it.", 400);
   return stops.map((s) => {
     try {
-      const r = requestVisit(user, { listingId: Number(s.id), slotStart: new Date(String(s.slotStart)).toISOString(), people, mover, note: "Part of a visit day planned on Dwaar." });
+      const r = requestVisit(user, { listingId: Number(s.id), slotStart: new Date(String(s.slotStart)).toISOString(), people, mover, note: "Part of a visit day planned on Moovin." });
       return { id: Number(s.id), ok: true as const, conversationId: r.conversationId };
     } catch (err) {
       if (err instanceof AuthError) return { id: Number(s.id), ok: false as const, error: err.message };

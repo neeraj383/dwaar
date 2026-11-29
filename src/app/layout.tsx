@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Fraunces, Inter } from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth";
-import { LogoMark, appName } from "@/components/Logo";
+import { LogoMark, Wordmark, appName } from "@/components/Logo";
 import { BottomNav } from "@/components/BottomNav";
 import { DataSaverToggle } from "@/components/DataSaverToggle";
 import { AppSetup } from "@/components/AppSetup";
@@ -19,9 +19,10 @@ import { unreadMessages } from "@/lib/chat";
 import { unreadUpdates } from "@/lib/notify";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-// Fraunces: a warm display serif for the logo and big headings (Part 9). Inter does everything else.
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["SOFT", "opsz"] });
+// Part 34: Plus Jakarta Sans for everything, Bricolage Grotesque for headings and the wordmark (Latin only; Indian
+// scripts use the phone's own fonts).
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap", weight: ["600", "700"] });
 
 // The tab title follows the visitor's language (Part 33); page titles themselves stay English for search engines.
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // viewportFit "cover": the installed app fills the screen; CSS keeps content clear of notches (safe-area insets).
-export const viewport: Viewport = { themeColor: "#f29f05", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#075e56", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
@@ -48,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { t, locale } = await getT(); // Part 32
   return (
     // suppressHydrationWarning: the theme script sets data-theme on <html> before React starts (Part 31).
-    <html lang={LOCALES[locale].html} className={`${inter.variable} ${fraunces.variable}`} suppressHydrationWarning>
+    <html lang={LOCALES[locale].html} className={`${jakarta.variable} ${bricolage.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
@@ -59,9 +60,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header className="site-header">
           <div className="wrap">
             <Link href="/" className="logo" aria-label={`${appName()} home`}>
-              <LogoMark />
+              <LogoMark onDark />
               <span>
-                {appName()}
+                <Wordmark />
                 <small>{t("hdr.tagline")}</small>
               </span>
             </Link>
@@ -106,6 +107,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/3d">{t("foot.threeD")}</Link>
               <Link href="/privacy">{t("foot.privacy")}</Link>
               <Link href="/terms">{t("foot.terms")}</Link>
+              <Link href="/team">{t("foot.team")}</Link>
             </div>
             <p className="tiny" style={{ marginTop: 10 }}>
               {t("foot.noToken")}

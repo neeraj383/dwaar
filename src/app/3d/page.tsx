@@ -6,7 +6,7 @@ import "./showcase.css";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "3D home tours",
-  description: "What a Dwaar 3D room looks like: filmed by the owner on a phone, built into a 3D model you can step through. Try the sample rooms.",
+  description: "What a Moovin 3D room looks like: filmed by the owner on a phone, built into a 3D model you can step through. Try the sample rooms.",
 };
 
 const STEPS = [
@@ -15,7 +15,7 @@ const STEPS = [
   { n: 3, t: "Step through it", d: "Open the room and stand where the owner filmed. Drag to look around, tap a ring on the floor to step forward, or use the mini-map." },
 ];
 
-// The public 3D showcase (Part 33): how Dwaar's 3D rooms work and how they're shot, plus the sample rooms our team
+// The public 3D showcase (Part 33): how Moovin's 3D rooms work and how they're shot, plus the sample rooms our team
 // put in the showcase (scene_3d.showcase). The viewer downloads only when a room is opened.
 export default function ThreeDPage() {
   const rooms = showcaseRooms();

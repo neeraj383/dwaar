@@ -152,6 +152,7 @@ export const en = {
 
   // Part 33: header/footer extras
   "foot.threeD": "3D home tours",
+  "foot.team": "Team login",
   "cat.threeD": "3D tours",
 
   // Part 33: the filter sheet and search bar

@@ -1,22 +1,23 @@
-/* Dark mode (Part 31). Only downloaded when dark is chosen (or the device is dark and the choice is "same as device"),
-   so light pages pay nothing. Same family as the light look: indigo night instead of saffron cream, saffron still the
-   warm accent. Every text/background pair is checked in the pages suite (all >= 5.3:1). */
+/* Dark mode (Part 31; teal since Part 34). Only downloaded when dark is chosen (or the device is dark and the choice is
+   "same as device"), so light pages pay nothing. Same family as the light look: a deep teal night, mint for links and
+   highlights, teal fills with white text, marigold still the tiny spark. Every text/background pair is checked in the
+   pages suite. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #15141f;
-  --surface: #1e1d2c;
-  --surface-2: #2a2840;
-  --line: #36344f;
-  --line-strong: #4b4868;
-  --ink: #f6efe3;
-  --ink-2: #d4ccdc;
-  --ink-3: #b0a8bf;
-  --header: #1c1f55;
-  --brand: #aeb4ff;          /* links and indigo text on dark */
-  --brand-strong: #c9cdff;
-  --brand-tint: #2a2d5c;
-  --brand-fill: #3d43b0;     /* indigo fills with white text */
-  --brass-ink: #ffc24d;
+  --bg: #0c1716;
+  --surface: #13211f;
+  --surface-2: #1b2e2b;
+  --line: #253c38;
+  --line-strong: #355450;
+  --ink: #e8f3f0;
+  --ink-2: #c3d6d1;
+  --ink-3: #a2bab4;
+  --header: #0a3f3a;
+  --brand: #6fd6c6;          /* links and teal text on dark */
+  --brand-strong: #9fe7db;
+  --brand-tint: #12403a;
+  --brand-fill: #0a7066;     /* teal fills with white text */
+  --brass-ink: #ffc870;
   --brass-tint: #3d2f12;
   --terracotta-ink: #ff8a80;
   --terracotta-tint: #3d1a1a;
@@ -30,35 +31,23 @@
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px rgb(0 0 0 / 0.35);
   --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.45), 0 14px 32px rgb(0 0 0 / 0.5);
 }
-:root[data-theme="dark"] body {
-  background: radial-gradient(900px 340px at 6% -140px, rgb(242 159 5 / 0.10), transparent 70%) no-repeat,
-    radial-gradient(760px 320px at 96% -150px, rgb(120 128 255 / 0.12), transparent 70%) no-repeat, var(--bg);
-}
 
-/* Indigo fills keep white text: they use the deeper fill, not the light link colour. */
-:root[data-theme="dark"] :is(.skip-link, .locality-chips a[aria-current="page"], .choice[aria-pressed="true"], .view-switch button[aria-pressed="true"],
+/* Teal fills keep white text: they use the deeper fill, not the light link colour. */
+:root[data-theme="dark"] :is(.btn-primary, .skip-link, .locality-chips a[aria-current="page"], .choice[aria-pressed="true"], .view-switch button[aria-pressed="true"],
   .cluster-pin, .bubble.mine, .how-num, .hs-go, .hero3-go, .deal-tabs a[aria-current="page"], .map-pin, .progress button[aria-current="step"] span) {
   background: var(--brand-fill); border-color: var(--brand-fill); color: #fff;
 }
+:root[data-theme="dark"] .btn-primary:hover, :root[data-theme="dark"] .hero3-go:hover { background: #075e56; }
 :root[data-theme="dark"] :is(.price-pin.v, .progress button.done span) { background: var(--verified-fill); border-color: var(--verified-fill); }
-/* Saffron buttons keep dark text (7.9:1). */
-:root[data-theme="dark"] :is(.btn-primary, .site-header .btn-primary) { color: #1c1b29; }
 :root[data-theme="dark"] .btn-secondary { background: transparent; }
+:root[data-theme="dark"] .site-header .btn-primary { background: #fff; border-color: #fff; color: #075e56; }
 
-/* Surfaces the light look paints white or cream. */
-:root[data-theme="dark"] :is(.form-bar, .bottom-nav, .book-bar, .pm-dialog-bar) { background: rgb(30 29 44 / 0.96); }
-:root[data-theme="dark"] :is(.save-btn, .cp .save-btn, .cp-arrow, .cp-badge, .pm-all, .hero3-search) { background: rgb(30 29 44 / 0.94); color: var(--ink); }
+/* Surfaces the light look paints near-white. */
+:root[data-theme="dark"] :is(.form-bar, .bottom-nav, .book-bar, .pm-dialog-bar) { background: rgb(19 33 31 / 0.96); }
+:root[data-theme="dark"] :is(.save-btn, .cp .save-btn, .cp-arrow, .cp-badge, .pm-all, .hdr-search) { background: rgb(19 33 31 / 0.94); color: var(--ink); }
 :root[data-theme="dark"] .pm-all { border-color: var(--line-strong); }
-:root[data-theme="dark"] .cp { background: linear-gradient(100deg, #24233a 30%, #2e2c47 50%, #24233a 70%) 0 0 / 300% 100%; }
-:root[data-theme="dark"] .sk { background: linear-gradient(90deg, var(--surface-2) 0%, #34324d 50%, var(--surface-2) 100%); background-size: 200% 100%; }
-:root[data-theme="dark"] .owner-band { background: linear-gradient(135deg, #2a2412, #33290f); border-color: rgb(242 159 5 / 0.3); }
-/* Part 33: the saffron header, deepened for the dark (cream text 8:1 or more, gold tagline 6:1), with the indigo rule. */
-:root[data-theme="dark"] .site-header { background: linear-gradient(105deg, #4a3206 0%, #5a3c08 100%); color: #f6efe3; box-shadow: inset 0 -3px 0 #3d43b0; }
-:root[data-theme="dark"] :is(.logo, .nav a:not(.btn), .site-header .btn-ghost) { color: #f6efe3; }
-:root[data-theme="dark"] .logo small { color: #ffc24d; }
-:root[data-theme="dark"] .site-header .btn-ghost { border-color: rgb(246 239 227 / 0.4); }
-:root[data-theme="dark"] :is(.site-header .btn-primary, .site-header .hs-go) { background: var(--brand-fill); color: #fff; }
-:root[data-theme="dark"] .hdr-search { background: #1e1d2c; }
+:root[data-theme="dark"] .hero-card { box-shadow: 0 18px 44px rgb(0 0 0 / 0.5); }
+:root[data-theme="dark"] .sk { background: linear-gradient(90deg, var(--surface-2) 0%, #24403b 50%, var(--surface-2) 100%); background-size: 200% 100%; }
 :root[data-theme="dark"] .fair-dot { background: var(--surface); }
 :root[data-theme="dark"] :is(input, select, textarea) { color-scheme: dark; }
 :root[data-theme="dark"] img { filter: brightness(0.94); }

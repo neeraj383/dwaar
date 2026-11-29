@@ -68,8 +68,9 @@ export default async function pages(ctx) {
     ["header", "brass-on-dark", "deep teal text on the brass Log in button"], ["on-brand", "brand-strong", "white text on pressed buttons"],
     // Part 13 (listing score grades and tips)
     ["warn-ink", "surface", "score grade D"], ["brand", "brass-tint", "score tips on brass"], ["ink-2", "brass-tint", "tip text on brass"],
-    // Part 27 (saffron + indigo): dark text on saffron buttons, white on the indigo header and buttons
-    ["ink", "gold", "dark text on saffron buttons"], ["ink", "gold-strong", "dark text on pressed saffron buttons"], ["on-brand", "brand", "white text on indigo"],
+    // Part 34 (Moovin teal): white on teal buttons, dark text on the marigold spark, mint on the deep teal band
+    ["ink", "gold", "dark text on marigold"], ["ink", "gold-strong", "dark text on pressed marigold"], ["on-brand", "brand", "white text on teal buttons"],
+    ["mint", "header", "mint highlights on the deep teal band"], ["ink-2", "surface-2", "secondary text on tinted boxes"], ["brand", "surface-2", "teal links on tinted boxes"],
   ];
   for (const [fg, bg, use] of pairs) {
     const a = token(fg), b = token(bg);
@@ -87,16 +88,16 @@ export default async function pages(ctx) {
     const cr = contrast(dtoken(fg), dtoken(bg));
     ok(cr >= 4.5, `dark mode: contrast ${cr.toFixed(2)}:1 for ${use} (--${fg} on --${bg})`);
   }
-  for (const [fg, bg, use] of [["#ffffff", dtoken("brand-fill"), "white on indigo fills"], ["#ffffff", dtoken("verified-fill"), "white on green fills"], ["#1c1b29", token("gold"), "dark text on saffron buttons"], ["#ffffff", dtoken("header"), "white on the header"]]) {
+  for (const [fg, bg, use] of [["#ffffff", dtoken("brand-fill"), "white on teal fills"], ["#ffffff", dtoken("verified-fill"), "white on green fills"], ["#10302c", token("gold"), "dark text on marigold"], ["#075e56", "#ffffff", "teal text on the white Log in button"], ["#ffffff", dtoken("header"), "white on the header"]]) {
     const cr = contrast(fg, bg);
     ok(cr >= 4.5, `dark mode: contrast ${cr.toFixed(2)}:1 for ${use}`);
   }
-  // Part 33: the saffron header band (dark ink over the whole gradient, the tagline, white on the indigo Log in).
-  for (const [fg, bg, use] of [["#1c1b29", "#f29f05", "ink on the header's deepest saffron"], ["#1c1b29", "#ffc65c", "ink on the header's lightest saffron"], ["#4a2c00", "#f29f05", "the tagline on the header"], ["#ffffff", token("brand"), "white on the indigo Log in button"]]) {
+  // Part 34: the deep teal header band (white text, mint tagline, the white Log in button with teal text).
+  for (const [fg, bg, use] of [["#ffffff", token("header"), "white on the header"], [token("mint"), token("header"), "the mint tagline on the header"], [token("brand-strong"), "#ffffff", "teal text on the white Log in button"]]) {
     const cr = contrast(fg, bg);
-    ok(cr >= 4.5, `saffron header: contrast ${cr.toFixed(2)}:1 for ${use}`);
+    ok(cr >= 4.5, `teal header: contrast ${cr.toFixed(2)}:1 for ${use}`);
   }
-  ok(/\.site-header \{ background: linear-gradient\(105deg, #f29f05/.test(css), "the header is a saffron band");
+  ok(css.includes(".site-header { position: sticky; top: 0; z-index: 20; background: var(--header);") && token("header") === "#075e56", "the header is the deep teal band");
   ok(/:focus-visible/.test(css), "keyboard focus is styled (:focus-visible)");
   ok(/@media \(prefers-reduced-motion: reduce\)/.test(css), "animations respect 'reduce motion'");
 

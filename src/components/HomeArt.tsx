@@ -26,7 +26,7 @@ export function HomeArt({ seed, bhk, type }: { seed: number; bhk: number; type: 
       const lit = (seed + f * 3 + c) % 4 === 0;
       windows.push(
         <rect key={`${f}-${c}`} x={bx + 18 + c * ((bw - 36) / cols) + 4} y={by + 16 + f * 36}
-          width={(bw - 36) / cols - 8} height="20" rx="3" fill={lit ? "#f29f05" : "#2b2f7a"} opacity={lit ? 0.85 : 0.18} />,
+          width={(bw - 36) / cols - 8} height="20" rx="3" fill={lit ? "#ffb547" : "#075e56"} opacity={lit ? 0.85 : 0.18} />,
       );
     }
   }
@@ -45,7 +45,7 @@ export function HomeArt({ seed, bhk, type }: { seed: number; bhk: number; type: 
       {!tall && <path d={`M${bx - 10} ${by + 4} L160 ${by - 34} L${bx + bw + 10} ${by + 4}Z`} fill="#c8553d" opacity="0.85" />}
       <rect x={bx} y={by} width={bw} height={bh} rx="6" fill={wall} stroke="#1c2230" strokeOpacity="0.08" />
       {windows}
-      <path d={`M150 190 v-16 a10 10 0 0 1 20 0 v16Z`} fill="#2b2f7a" opacity="0.85" />
+      <path d={`M150 190 v-16 a10 10 0 0 1 20 0 v16Z`} fill="#075e56" opacity="0.85" />
       <rect y="188" width="320" height="12" fill="#e6dfd3" />
     </svg>
   );

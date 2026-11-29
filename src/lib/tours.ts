@@ -94,15 +94,28 @@ export function tour3dFor(d: { status: Tour3D["status"]; step: string | null; re
 
 export type ShowcaseRoom = { sceneId: number; title: string; room: string; place: string | null; poster: string | null; video: string | null; three: Tour3D };
 
-// The rooms our team put in the showcase (scene_3d.showcase), ready ones only, oldest choice first.
+// The rooms our team put in the showcase (scene_3d.showcase) that have a finished model, oldest choice first. A room
+// being rebuilt keeps showing its last finished model (2026-11-29: it used to drop out until the rebuild ended).
 export function showcaseRooms(): ShowcaseRoom[] {
   const rows = db().prepare(`SELECT d.scene_id, d.status, d.step, d.reason, d.splat_key, d.splat_bytes, d.view, d.stats, d.showcase_title, s.room_name, loc.city AS place,
       (SELECT COALESCE(f.sm_key, f.lg_key) FROM scene_frames f WHERE f.scene_id = s.id AND f.kind != 'video' ORDER BY f.seq LIMIT 1) AS poster,
       (SELECT f.lg_key FROM scene_frames f WHERE f.scene_id = s.id AND f.kind = 'video' ORDER BY f.seq LIMIT 1) AS video
     FROM scene_3d d JOIN scenes s ON s.id = d.scene_id JOIN tours t ON t.id = s.tour_id JOIN listings l ON l.id = t.listing_id
-    LEFT JOIN localities loc ON loc.id = l.locality_id WHERE d.showcase = 1 AND d.status = 'ready' AND d.splat_key IS NOT NULL ORDER BY d.scene_id`).all() as
+    LEFT JOIN localities loc ON loc.id = l.locality_id WHERE d.showcase = 1 AND d.splat_key IS NOT NULL ORDER BY d.scene_id`).all() as
     { scene_id: number; status: Tour3D["status"]; step: string | null; reason: string | null; splat_key: string | null; splat_bytes: number | null; view: string | null; stats: string | null; showcase_title: string | null; room_name: string; place: string | null; poster: string | null; video: string | null }[];
   return rows.map((r) => ({ sceneId: r.scene_id, title: r.showcase_title || r.room_name, room: r.room_name, place: r.place, poster: r.poster ? assetUrl(r.poster) : null, video: r.video ? assetUrl(r.video) : null, three: tour3dFor(r) }));
+}
+
+// A home's finished 3D rooms, newest tour first, in the showcase card shape (Part 35: the team's 3D view of any home;
+// the files are served to admins by /api/tour-assets whatever the tour's state).
+export function listing3dRooms(listingId: number): ShowcaseRoom[] {
+  const rows = db().prepare(`SELECT d.scene_id, d.status, d.step, d.reason, d.splat_key, d.splat_bytes, d.view, d.stats, d.showcase_title, s.room_name, loc.city AS place,
+      (SELECT COALESCE(f.sm_key, f.lg_key) FROM scene_frames f WHERE f.scene_id = s.id AND f.kind != 'video' ORDER BY f.seq LIMIT 1) AS poster,
+      (SELECT f.lg_key FROM scene_frames f WHERE f.scene_id = s.id AND f.kind = 'video' ORDER BY f.seq LIMIT 1) AS video
+    FROM scene_3d d JOIN scenes s ON s.id = d.scene_id JOIN tours t ON t.id = s.tour_id JOIN listings l ON l.id = t.listing_id
+    LEFT JOIN localities loc ON loc.id = l.locality_id WHERE t.listing_id = ? AND d.splat_key IS NOT NULL ORDER BY t.id DESC, s.sort_order`).all(listingId) as
+    { scene_id: number; status: Tour3D["status"]; step: string | null; reason: string | null; splat_key: string | null; splat_bytes: number | null; view: string | null; stats: string | null; showcase_title: string | null; room_name: string; place: string | null; poster: string | null; video: string | null }[];
+  return rows.map((r) => ({ sceneId: r.scene_id, title: r.room_name, room: r.room_name, place: r.place, poster: r.poster ? assetUrl(r.poster) : null, video: r.video ? assetUrl(r.video) : null, three: tour3dFor(r) }));
 }
 
 export function tourView(t: TourRow): TourView {

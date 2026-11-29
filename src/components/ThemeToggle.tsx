@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 // root layout (THEME_SCRIPT) applies it before the page paints; this switch changes it on the spot.
 export const THEME_KEY = "dwaar:theme";
 type Choice = "auto" | "light" | "dark";
-const CSS = "/theme-dark.css?v=2";
+const CSS = "/theme-dark.css?v=3";
 
 // Runs in <head> before anything is drawn: sets data-theme and loads the dark stylesheet only when it's needed.
 export const THEME_SCRIPT = `(function(){try{var c=localStorage.getItem("${THEME_KEY}")||"auto";if(c==="dark"||(c==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.setAttribute("data-theme","dark");document.write("<link rel=stylesheet id=theme-dark href=${CSS}>")}}catch(e){}})()`;

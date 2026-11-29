@@ -137,7 +137,7 @@ if (!r || r.status !== 303) { console.error(`The invite link didn't work (${r?.s
 fs.writeFileSync(linkFile, JSON.stringify({ url, invite, at: new Date().toISOString() }, null, 2));
 log(`
 ┌──────────────────────────────────────────────────────────────────
-│  Dwaar is live from this PC (invite-only):
+│  Moovin is live from this PC (invite-only):
 │
 │  ${invite}
 │

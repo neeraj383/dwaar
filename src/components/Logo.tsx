@@ -1,19 +1,25 @@
-// The mark (Part 22, 2026-11-24; gold + black since 22b): a house whose front door stands open, with warm light spilling out. Dwaar means
-// "door": home, welcome, and "see inside" (the tours). Black tile, gold lines, warm light. Drawn for this project;
+// The mark (Part 34, 2026-11-29, chosen by the user): two house roofs that join into the M of Moovin, with a small
+// marigold door between them, your way in. Moovin teal tile, white roofs. Simple enough to read at 16 px.
 // src/app/icon.svg is the same drawing (re-run node scripts/make-icons.mjs after changing either).
-export function LogoMark({ size = 32 }: { size?: number }) {
+// onDark: on the teal header and footer the tile turns white with teal roofs, so it still stands out.
+export function LogoMark({ size = 32, onDark = false }: { size?: number; onDark?: boolean }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="1" y="1" width="30" height="30" rx="9" fill="#1f2260" />
-      <path d="M6.5 15.5 16 7.5l9.5 8" fill="none" stroke="#f29f05" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M9.5 13.5V24.5h13V13.5" fill="none" stroke="#f29f05" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="14.2" y="16.6" width="5" height="7.9" rx="0.6" fill="#ffe1a6" />
-      <path d="M14.2 16.6 11.6 17.9v7.2l2.6-.6z" fill="#f29f05" />
-      <path d="M14.2 24.5h5l2.4 2.4h-9.8z" fill="#ffe1a6" opacity="0.55" />
+      <rect width="32" height="32" rx="8" fill={onDark ? "#fff" : "#0b7a6f"} />
+      <path d="M6.5 23V13.5l5-5 4.5 4.5 4.5-4.5 5 5V23" fill="none" stroke={onDark ? "#0b7a6f" : "#fff"} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="14" y="16.5" width="4" height="6.5" rx="1.25" fill="#ffb547" />
     </svg>
   );
 }
 
 export function appName(): string {
-  return process.env.APP_NAME || "Dwaar";
+  return process.env.APP_NAME || "Moovin";
+}
+
+// The wordmark: the name in lowercase, with its "oo" picked out (two eyes looking round a home). Other names show plain.
+export function Wordmark() {
+  const name = appName().toLowerCase();
+  const i = name.indexOf("oo");
+  if (i < 0) return <>{name}</>;
+  return <>{name.slice(0, i)}<span className="logo-oo">oo</span>{name.slice(i + 2)}</>;
 }

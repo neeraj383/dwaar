@@ -24,3 +24,4 @@ export const Grid = ({ size }: P) => (<svg {...base(size)}><rect x="4" y="4" wid
 export const ChevronLeft = ({ size }: P) => (<svg {...base(size)}><path d="M15 5l-7 7 7 7" /></svg>);
 export const ChevronRight = ({ size }: P) => (<svg {...base(size)}><path d="M9 5l7 7-7 7" /></svg>);
 export const Search = ({ size }: P) => (<svg {...base(size)}><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>);
+export const Home = ({ size }: P) => (<svg {...base(size)}><path d="M4 11l8-7 8 7" /><path d="M6 9.5V20h12V9.5" /><path d="M10 20v-5h4v5" /></svg>);

@@ -35,7 +35,7 @@ export const PUT = route<Ctx>(async (req, ctx) => {
   db()
     .prepare(
       `INSERT INTO floor_plans (listing_id, data_json, updated_at) VALUES (?, ?, ?)
-       ON CONFLICT (listing_id) DO UPDATE SET data_json = excluded.data_json, updated_at = excluded.updated_at`,
+       ON CONFLICT (listing_id) DO UPDATE SET data_json = excluded.data_json, updated_at = excluded.updated_at, reviewed_at = NULL, reviewed_by = NULL`,
     )
     .run(id, JSON.stringify(result.plan), nowIso());
   return NextResponse.json({ ok: true, plan: result.plan });

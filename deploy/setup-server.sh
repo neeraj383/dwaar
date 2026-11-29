@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time setup of a fresh Ubuntu 24.04 server for Dwaar (run as root; `npm run deploy -- --host <ip> --setup` does it).
+# One-time setup of a fresh Ubuntu 24.04 server for Moovin (run as root; `npm run deploy -- --host <ip> --setup` does it).
 # Installs Node 24 and Caddy (automatic HTTPS), creates the `dwaar` user and folders, writes /etc/dwaar.env with
 # fresh secrets (only the first time), installs the systemd services and the nightly backup, and opens only
 # SSH, HTTP and HTTPS in the firewall. Safe to run again: it never overwrites the env file or the data.
@@ -11,7 +11,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 
 echo "==> Finding this server's public address"
 IP="$(ip -4 route get 1.1.1.1 | awk '{for (i = 1; i <= NF; i++) if ($i == "src") print $(i + 1)}')"
-HOST="${DWAAR_HOST:-$(echo "$IP" | tr . -).sslip.io}"
+HOST="${MOOVIN_HOST:-$(echo "$IP" | tr . -).sslip.io}"
 echo "    $IP → https://$HOST"
 
 echo "==> System updates and basics"
@@ -52,7 +52,7 @@ if [ ! -f /etc/dwaar.env ]; then
   cat > /etc/dwaar.env <<EOF
 NODE_ENV=production
 PORT=3000
-APP_NAME=Dwaar
+APP_NAME=Moovin
 PUBLIC_URL=https://$HOST
 DB_FILE=$ROOT/data/app.db
 UPLOAD_DIR=$ROOT/data/uploads
@@ -63,7 +63,7 @@ AUTH_SECRET=$(openssl rand -hex 32)
 # Login codes are shown on screen until real SMS is connected, so the site stays invite-only with this key.
 OTP_MODE=dev
 PREVIEW_KEY=$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-24)
-ADMIN_PHONES=${DWAAR_ADMIN_PHONE:?Set DWAAR_ADMIN_PHONE to your 10-digit mobile number}
+ADMIN_PHONES=${MOOVIN_ADMIN_PHONE:?Set MOOVIN_ADMIN_PHONE to your 10-digit mobile number}
 # No GPU on this server: 3D rooms wait for the office PC's GPU worker (npm run gpu-worker), which proves
 # itself with this token. Video tours work without it.
 THREED_MODE=remote

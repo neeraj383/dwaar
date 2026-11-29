@@ -1,6 +1,6 @@
-# Dwaar · verified home tours
+# Moovin · verified home tours
 
-Dwaar ("door") is a home-finding app for India, starting in Bengaluru. Owners shoot a verified walk-through tour of
+Moovin is a home-finding app for India, starting in Bengaluru. Owners shoot a verified walk-through tour of
 their home on their own phone in about 10 minutes; people looking for a home tour it, shortlist, compare and book a
 visit, with no brokers. It also handles homes for sale and short stays (by the hour, night or month, including
 religious and pilgrimage stays across India).

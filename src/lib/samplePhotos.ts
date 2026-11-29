@@ -2,7 +2,7 @@
 // commercial use under the Unsplash License, no credit required; we credit them anyway on /design). They live in
 // public/sample/ as <name>.webp (1280×960) and <name>-sm.webp (640×480).
 //
-// Rules, because Dwaar is about trust:
+// Rules, because Moovin is about trust:
 //  - Only homes WITHOUT a published tour get them, and only in development or the sample-data perf check
 //    (never on the live site, whose homes are all real).
 //  - They're always labelled "Sample photo" and never count towards Verified.

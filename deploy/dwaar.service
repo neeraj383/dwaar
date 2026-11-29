@@ -1,5 +1,5 @@
 [Unit]
-Description=Dwaar web app (Next.js, with the background worker inside)
+Description=Moovin web app (Next.js, with the background worker inside)
 After=network-online.target
 Wants=network-online.target
 

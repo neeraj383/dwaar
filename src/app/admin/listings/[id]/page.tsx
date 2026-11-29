@@ -13,6 +13,13 @@ import { ListingForm } from "@/app/owner/listings/[id]/edit/ListingForm";
 import { toFormListing } from "@/app/owner/listings/[id]/edit/formData";
 import { ReviewButtons } from "../ReviewButtons";
 import { ShowcaseToggle } from "./ShowcaseToggle";
+import { ApprovePlan } from "./ApprovePlan";
+import { ShowcaseRoom } from "@/app/3d/ShowcaseRoom";
+import { FloorPlanView } from "@/components/FloorPlan";
+import { listing3dRooms } from "@/lib/tours";
+import { starterPlan, type FloorPlan } from "@/lib/floorPlan";
+import { roomChecklist } from "@/lib/capture/rooms";
+import "@/app/3d/showcase.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Review a home" };
@@ -39,6 +46,15 @@ export default async function AdminListing({ params }: { params: Promise<{ id: s
     JOIN tours t ON t.id = s.tour_id WHERE t.listing_id = ? ORDER BY d.scene_id`).all(l.id) as { scene_id: number; status: string; showcase: number; showcase_title: string | null; room_name: string }[]).map((r) => ({ ...r }));
   const flags = ruleFlags([l.id]).get(l.id) ?? [];
   const reports = (conn.prepare("SELECT reason, details, created_at FROM reports WHERE listing_id = ? AND status = 'open' AND rule IS NULL ORDER BY id DESC LIMIT 10").all(l.id) as { reason: string; details: string | null; created_at: string }[]).map((r) => ({ ...r }));
+  // Part 35: the team's look at the home: its finished 3D rooms, and its floor plan. A plan the owner sketched is shown
+  // as it is; otherwise one is drawn from the tour's rooms (or the rooms a home of this size should have), marked approximate.
+  const rooms3d = listing3dRooms(l.id);
+  const planRow = conn.prepare("SELECT data_json, updated_at, reviewed_at FROM floor_plans WHERE listing_id = ?").get(l.id) as { data_json: string; updated_at: string; reviewed_at: string | null } | undefined;
+  const tourRooms = (conn.prepare(`SELECT s.id, s.room_name, s.room_type FROM scenes s JOIN tours t ON t.id = s.tour_id
+    WHERE t.listing_id = ? AND s.hidden = 0 AND t.id = (SELECT MAX(id) FROM tours WHERE listing_id = ?) ORDER BY s.sort_order`).all(l.id, l.id) as { id: number; room_name: string; room_type: string | null }[]);
+  const plan: FloorPlan = planRow ? JSON.parse(planRow.data_json) as FloorPlan
+    : starterPlan(tourRooms.length ? tourRooms.map((r) => ({ sceneId: r.id, name: r.room_name, type: r.room_type ?? "room" }))
+      : roomChecklist(l.bhk ?? 1, l.bathrooms ?? 1).map((r, i) => ({ sceneId: -(i + 1), name: r.name, type: r.type })));
   const localities = (conn.prepare("SELECT id, name, lat, lng FROM localities ORDER BY name").all() as { id: number; name: string; lat: number; lng: number }[]).map((r) => ({ ...r }));
 
   return (
@@ -88,6 +104,17 @@ export default async function AdminListing({ params }: { params: Promise<{ id: s
             </div>
           )) : <p className="small muted" style={{ margin: 0 }}>No 3D rooms. Rooms shot as 3D walkthroughs show up here once built.</p>}
           <p className="tiny muted" style={{ margin: 0 }}>A room in the showcase is public on <Link href="/3d">/3d</Link>. Only add a room with the owner&apos;s agreement.</p>
+        </section>
+
+        <section className="card card-pad stack" id="look" style={{ gridColumn: "1 / -1" }}>
+          <h2 style={{ fontSize: "1.1rem", margin: 0 }}>See it in 3D and on the floor plan</h2>
+          {rooms3d.length ? (
+            <div className="s3-grid">{rooms3d.map((r) => <ShowcaseRoom key={r.sceneId} room={r} badge="3D" />)}</div>
+          ) : <p className="small muted" style={{ margin: 0 }}>No finished 3D rooms yet. Rooms filmed as 3D walkthroughs appear here once they're built.</p>}
+          <h3 style={{ margin: "8px 0 0" }}>Floor plan</h3>
+          <p className="small muted" style={{ margin: 0 }}>{planRow ? `Sketched by the owner, saved ${dateTimeIN(planRow.updated_at)}.` : "Not sketched yet: drawn automatically from the room list, so sizes and positions are approximate."}</p>
+          {planRow ? <ApprovePlan listingId={l.id} approvedAt={planRow.reviewed_at ? dateTimeIN(planRow.reviewed_at) : null} /> : null}
+          <div style={{ maxWidth: 640 }}><FloorPlanView plan={plan} /></div>
         </section>
 
         <section className="card card-pad stack">

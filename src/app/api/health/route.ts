@@ -10,7 +10,7 @@ export const GET = route(async () => {
   const { lastTick } = workerHeartbeat();
   return NextResponse.json({
     ok: true,
-    name: process.env.APP_NAME || "Dwaar",
+    name: process.env.APP_NAME || "Moovin",
     listings: listings.n,
     otpMode: process.env.OTP_MODE === "sms" ? "sms" : "dev",
     worker: lastTick !== null && Date.now() - lastTick < 60_000,

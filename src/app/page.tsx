@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ListingCard } from "@/components/ListingCard";
 import { ScamBanner } from "@/components/ScamBanner";
 import { FirstVisitTour } from "@/components/FirstVisitTour";
-import { Bed, Chat, Family, Lock, Paw, Rupee, Search, ShieldCheck, Sofa, Sparkle, Spin360 } from "@/components/Icons";
+import { Bed, Chat, Family, Home as HomeIcon, Lock, Paw, Rupee, Search, ShieldCheck, Sofa, Spin360 } from "@/components/Icons";
 import { allLocalities, homeStats, liveListings, popularAreas } from "@/lib/queries";
 import { CITIES, nearestShrine } from "@/lib/places";
 import { getCurrentUser } from "@/lib/auth";
@@ -34,8 +34,8 @@ const CATEGORIES: { label: MessageKey | string; href: string; icon: React.ReactN
   { label: "cat.families", href: "/rent?tenant=family", icon: <Family size={22} /> },
 ];
 
-// Renter home (Part 21, like Airbnb): a photo hero with the search, categories, homes, why to trust them, areas,
-// how it works, owners.
+// Renter home (Part 34, like MakeMyTrip and Airbnb): a teal band with the search card, categories, rows of homes,
+// why to trust them, areas, how it works, owners.
 export default async function Home() {
   const user = await getCurrentUser();
   const saved = savedIds(user?.id);
@@ -58,15 +58,18 @@ export default async function Home() {
     <>
     {/* Part 25: a 4-tip tour for someone new (not logged in), once per device. */}
     {!user ? <FirstVisitTour /> : null}
-    <div className="wrap">
-      {/* Part 21 (like Airbnb): a big rounded photo with the search on frosted glass, then categories and homes. */}
-      <section className="hero3">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hero3-img" src="/sample/living-3.webp" alt="" fetchPriority="high" />
-        <div className="hero3-copy">
-          <span className="hero3-eyebrow"><Sparkle size={15} /> {t("home.eyebrow")}</span>
-          <h1>{t("home.h1a")} <em>{t("home.h1b")}</em></h1>
-          <p className="hero3-lead">{t("home.lead")}</p>
+    {/* Part 34 (like MakeMyTrip): the teal band carries on under the header with the headline and a white search card. */}
+    <section className="home-hero">
+      <div className="wrap">
+        <h1>{t("home.h1a")} <em>{t("home.h1b")}</em></h1>
+        <p className="hero3-lead">{t("home.lead")}</p>
+        <div className="hero-card">
+          <nav className="hero-tabs" aria-label={t("cat.aria")}>
+            <Link href="/" aria-current="page"><HomeIcon size={18} /> {t("rent.tabRent")}</Link>
+            <Link href="/rent?deal=sale"><Rupee size={18} /> {t("rent.tabBuy")}</Link>
+            <Link href="/rent?deal=stay"><Bed size={18} /> {t("rent.tabStay")}</Link>
+            <Link href="/3d"><Spin360 size={18} /> {t("cat.threeD")}</Link>
+          </nav>
           <form action="/rent" className="hero3-search" role="search">
             <div className="hero3-field">
               <label htmlFor="loc">{t("hdr.where")}</label>
@@ -77,7 +80,7 @@ export default async function Home() {
                 ))}
               </select>
             </div>
-            <div className="hero3-field hero3-field-mid">
+            <div className="hero3-field">
               <label htmlFor="max">{t("hdr.budget")}</label>
               <select id="max" name="max" defaultValue="">
                 <option value="">{t("home.anyBudget")}</option>
@@ -96,12 +99,13 @@ export default async function Home() {
             </div>
             <button className="hero3-go" type="submit"><Search size={18} /> <span>{t("home.search")}</span></button>
           </form>
-          <p className="hero3-stats">
-            {t(stats.homes === 1 ? "count.home" : "count.homes", { n: stats.homes })} · {t("count.verified", { n: stats.verified })} · {t("count.areas", { n: stats.areas })}
-          </p>
         </div>
-      </section>
-
+        <p className="hero3-stats">
+          {t(stats.homes === 1 ? "count.home" : "count.homes", { n: stats.homes })} · {t("count.verified", { n: stats.verified })} · {t("count.areas", { n: stats.areas })}
+        </p>
+      </div>
+    </section>
+    <div className="wrap">
       <nav className="cats" aria-label={t("cat.aria")}>
         {CATEGORIES.map((c) => (
           <Link key={c.label} href={c.href} className="cat">
@@ -116,7 +120,7 @@ export default async function Home() {
           <h2>{t("sec.rent")}</h2>
           <Link href="/rent">{t("sec.showAll")}</Link>
         </div>
-        <div className="listing-grid">
+        <div className="listing-grid listing-row">
           {listings.map((l, i) => (
             <ListingCard key={l.id} l={l} saved={user ? saved.has(l.id) : null} eager={i < 4} />
           ))}
@@ -129,7 +133,7 @@ export default async function Home() {
             <h2>{t("sec.sale")}</h2>
             <Link href="/rent?deal=sale">{t("sec.showAll")}</Link>
           </div>
-          <div className="listing-grid">
+          <div className="listing-grid listing-row">
             {forSale.map((l) => <ListingCard key={l.id} l={l} saved={user ? saved.has(l.id) : null} />)}
           </div>
         </section>
@@ -142,7 +146,7 @@ export default async function Home() {
             <Link href="/rent?deal=stay">{t("sec.showAll")}</Link>
           </div>
           <p className="muted" style={{ marginTop: -6 }}>{t("sec.staysLead")}</p>
-          <div className="listing-grid">
+          <div className="listing-grid listing-row">
             {stays.map((l) => <ListingCard key={l.id} l={l} saved={user ? saved.has(l.id) : null} stayView />)}
           </div>
         </section>
@@ -158,7 +162,7 @@ export default async function Home() {
           {pilgrimTowns.map((c) => <Link key={c.slug} className="chip" href={`/rent?deal=stay&locality=${c.slug}`}>{c.name}</Link>)}
         </div>
         {pilgrimStays.length ? (
-          <div className="listing-grid" style={{ marginTop: 16 }}>
+          <div className="listing-grid listing-row" style={{ marginTop: 16 }}>
             {pilgrimStays.map((l) => <ListingCard key={l.id} l={l} saved={user ? saved.has(l.id) : null} stayView />)}
           </div>
         ) : null}

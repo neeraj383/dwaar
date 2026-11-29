@@ -1,41 +1,33 @@
-/* Design system (Part 12, designed in Figma: "Dwaar — Design system & key screens").
-   Teal for trust, brass for premium, terracotta for warmth, on warm cream (60/30/10).
-   Teal (176°) is the action colour; terracotta (16°) is its complement in small doses; brass (39°) is the
-   split-complement for premium details. Verified green (138°) is ONLY for the Verified badge, always with a tick.
-   Fraunces for the logo and big headings, Inter for everything else. Built for budget Android phones first. */
+/* Moovin design system (Part 34, 2026-11-29, chosen by the user): ONE brand colour, Moovin teal, plus a tiny marigold spark.
+   Colour theory: teal (172°) mixes blue (trust) and green (fresh start, "go"), right for moving into a new home. Everything
+   comes from it: a deep teal header band, teal buttons and links, a pale teal page instead of plain white, a mint highlight
+   on the dark band. Marigold (36°, near teal's complement) is only a spark: the logo's door, stars, small badges.
+   Fonts: Bricolage Grotesque (headings, the wordmark: friendly, with character) and Plus Jakarta Sans (everything else).
+   The old token names stay so nothing breaks (--gold and --brass* are the marigold spark now). Built phone first. */
 
 :root {
-  /* Surfaces: about 60% of every screen */
-  /* Part 29 (2026-11-27, the user: "a light saffron tint on the entire website, why is there white"): no plain white.
-     The page is a light saffron (#fff3df), cards a paler saffron-white (#fffaf1), tinted boxes a deeper saffron (#fde8c6),
-     lines a warm sand: one blended family from the saffron accent, with indigo text and bands. All pairs checked >= 5.4:1. */
-  --bg: #fff3df;
-  --surface: #fffaf1;      /* cards and sheets */
-  --surface-2: #fde8c6;    /* warm white: tinted boxes, inputs, image placeholders */
-  --line: #f0dab6;
-  --line-strong: #e2c697;
+  --bg: #eef6f4;           /* the page: pale teal, never plain white */
+  --surface: #fafdfc;      /* cards and sheets */
+  --surface-2: #e2f0ec;    /* tinted boxes, inputs' prefixes, image placeholders */
+  --line: #d3e5e0;
+  --line-strong: #b5d1ca;
 
-  /* Text and the dark band: about 30% */
-  --ink: #1c1b29;          /* near-black: 17:1 on white */
-  --ink-2: #4a4858;
-  --ink-3: #5c596b;        /* small labels: 5.4:1 on white, 5.1:1 on the tinted boxes */
-  --header: #2b2f7a;       /* black: dark bands such as the owners' call to action (white 18:1) */
+  --ink: #10302c;          /* deep teal-black */
+  --ink-2: #3c5853;
+  --ink-3: #4f6a65;
+  --header: #075e56;       /* the deep teal band (white 7.6:1) */
   --on-brand: #ffffff;
 
-  /* Accents: about 10% (Part 27, 2026-11-27: saffron + indigo, chosen by the user; replaces gold + black).
-     Colour theory: indigo (237°) and saffron (39°) are near-complements, an Indian heritage pair. Indigo is the calm,
-     trustworthy main colour (header, links, focus; white on it 11.7:1); saffron is the warm, festive accent. Saffron is a
-     FILL with dark ink text on it (7.9:1): main buttons, search buttons, the logo. Saffron-coloured text uses --brass-ink.
-     The old token names stay so nothing breaks: --gold is now saffron, --brand indigo, --brass* the saffron accents. */
-  --gold: #f29f05;         /* bright metallic gold: fills with black text, the logo, glows. Never text on white. */
-  --gold-strong: #e08f00;  /* gold hover */
-  --brand: #2b2f7a;        /* deep gold: links, focus, chips, pins (white 5.1:1) */
-  --brand-strong: #1f2260; /* hover / pressed */
-  --brand-tint: #e9eafb;
-  --brass: #f29f05;        /* gold decoration: rules, ornaments, stars */
-  --brass-ink: #8a4b00;    /* gold-coloured text on light (5.1:1) */
-  --brass-tint: #ffe2ad;
-  --brass-on-dark: #ffc24d;/* gold text on the black band (11:1) */
+  --brand: #0a7066;        /* Moovin teal: buttons, links, focus, selected (white 6:1) */
+  --brand-strong: #075e56;
+  --brand-tint: #dcefe9;
+  --mint: #7fe0d2;         /* highlight text on the deep band only */
+  --gold: #ffb547;         /* marigold spark: a fill with dark ink text, the logo's door, stars */
+  --gold-strong: #f5a028;
+  --brass: #ffb547;
+  --brass-ink: #8a4b00;    /* marigold-coloured text on light */
+  --brass-tint: #fff1d6;
+  --brass-on-dark: #ffc870;
   --terracotta: #d64545;   /* the heart */
   --terracotta-ink: #a81f15;
   --terracotta-tint: #fde8e4;
@@ -46,7 +38,6 @@
   --danger: #a81f15;
   --danger-tint: #fde8e4;
 
-  /* Old names (Part 9), kept so nothing breaks */
   --brand-hover: var(--brand-strong);
   --marigold: var(--brass);
   --marigold-tint: var(--brass-tint);
@@ -54,15 +45,14 @@
   --radius: 16px;
   --radius-sm: 12px;
   --radius-lg: 24px;
-  /* Warm, layered shadows tinted with deep teal: a tight contact shadow plus a soft spread. */
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px rgba(0, 0, 0, 0.06);
-  --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.08), 0 14px 32px rgba(0, 0, 0, 0.14);
+  --shadow: 0 1px 2px rgb(7 94 86 / 0.06), 0 6px 16px rgb(7 94 86 / 0.07);
+  --shadow-lift: 0 2px 6px rgb(7 94 86 / 0.08), 0 16px 36px rgb(7 94 86 / 0.16);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  --font-display: var(--font-fraunces), Georgia, "Noto Serif Devanagari", serif;
-  --font-head: var(--font-inter), "Noto Sans Devanagari", system-ui, sans-serif;
-  --font-body: var(--font-inter), "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-bricolage), "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-head: var(--font-display);
+  --font-body: var(--font-jakarta), "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --gutter: 16px;
   --max: 1280px;
@@ -82,11 +72,10 @@ body {
 }
 img, svg { display: block; max-width: 100%; }
 a { color: var(--brand); text-decoration-thickness: 1px; text-underline-offset: 2px; }
-h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.2; margin: 0 0 0.4em; letter-spacing: -0.01em; }
-h1, h2 { font-family: var(--font-display); font-variation-settings: "SOFT" 50, "opsz" 72; letter-spacing: -0.02em; }
-h1 { font-size: clamp(1.9rem, 6vw, 3.1rem); font-weight: 600; line-height: 1.08; }
-h2 { font-size: clamp(1.35rem, 3.6vw, 1.85rem); font-weight: 600; }
-h3 { font-size: 1.08rem; font-weight: 650; }
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.15; margin: 0 0 0.4em; letter-spacing: -0.02em; }
+h1 { font-size: clamp(1.9rem, 6vw, 3.1rem); font-weight: 700; line-height: 1.06; letter-spacing: -0.03em; }
+h2 { font-size: clamp(1.3rem, 3vw, 1.7rem); font-weight: 700; }
+h3 { font-size: 1.1rem; font-weight: 650; }
 p { margin: 0 0 1em; }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
 /* On the dark tour and camera screens the focus ring is white. */
@@ -105,23 +94,22 @@ main:focus { outline: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Header and footer ---------- */
-.site-header {
-  position: sticky; top: 0; z-index: 20;
-  background: var(--header);
-  color: var(--on-brand);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 18px -10px rgba(0, 0, 0, 0.3);
-}
+.site-header { position: sticky; top: 0; z-index: 20; background: var(--header); color: #fff; }
 .site-header :focus-visible { outline-color: #fff; }
-.site-header .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
-.logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--on-brand); font-family: var(--font-display); font-variation-settings: "SOFT" 100, "opsz" 36; font-weight: 650; font-size: 1.35rem; letter-spacing: -0.01em; }
-.logo small { display: block; font-family: var(--font-body); font-weight: 500; font-size: 0.68rem; color: var(--brass-on-dark); letter-spacing: 0.02em; margin-top: -3px; }
-.nav { margin-left: auto; display: flex; align-items: center; gap: 4px; }
-.nav a:not(.btn) { text-decoration: none; color: var(--on-brand); font-weight: 500; padding: 10px 12px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center; }
+.site-header .wrap { display: flex; align-items: center; gap: 14px; height: 68px; }
+.logo { display: flex; align-items: center; gap: 9px; text-decoration: none; color: #fff; font: 700 1.5rem/1 var(--font-display); letter-spacing: -0.04em; }
+.logo-oo { color: var(--mint); }
+.logo small { display: block; font: 500 0.68rem var(--font-body); letter-spacing: 0.01em; color: var(--mint); margin-top: 3px; }
+.nav { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+.nav a:not(.btn) { text-decoration: none; color: #fff; font-weight: 600; font-size: 0.94rem; padding: 10px 12px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; transition: background 160ms; }
+.nav a:not(.btn):hover { background: rgb(255 255 255 / 0.12); }
 .nav .btn { min-height: 44px; }
+.site-header .btn-primary { background: #fff; color: var(--brand-strong); }
+.site-header .btn-primary:hover { background: var(--mint); color: var(--ink); box-shadow: none; }
+.site-header .btn-ghost { color: #fff; border-color: rgb(255 255 255 / 0.45); }
+.site-header .btn-ghost:hover { background: rgb(255 255 255 / 0.12); }
 .nav a.nav-hide-sm { display: none; }
 @media (min-width: 640px) { .nav a.nav-hide-sm { display: inline-flex; } }
-.nav a:not(.btn) { white-space: nowrap; }
-/* Extra links only where the header has room (Part 13: "My renting"); phones have them in the bottom bar. */
 .nav a.nav-hide-md { display: none; }
 @media (min-width: 1100px) { .nav a.nav-hide-md { display: inline-flex; } }
 
@@ -141,7 +129,7 @@ main:focus { outline: none; }
 .btn:active { transform: scale(0.97); }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 .btn-primary { background: var(--brand); color: #fff; }
-.btn-primary:hover { background: var(--brand-strong); box-shadow: 0 6px 16px -6px rgba(242, 159, 5, 0.55); }
+.btn-primary:hover { background: var(--brand-strong); box-shadow: 0 8px 20px -8px rgb(10 112 102 / 0.55); }
 .btn-secondary { background: var(--surface); color: var(--brand); border-color: var(--brand); }
 .btn-secondary:hover { background: var(--brand-tint); }
 .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
@@ -329,7 +317,7 @@ table.data th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0
 .map-box { height: 320px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); position: relative; z-index: 0; }
 .map-pin { width: 28px; height: 28px; border-radius: 50% 50% 50% 0; background: var(--brand); transform: rotate(-45deg); border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.35); }
 
-.form-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: rgba(255,255,255,0.96); border-top: 1px solid var(--line); padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); backdrop-filter: blur(6px); }
+.form-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: rgb(250 253 252 / 0.96); border-top: 1px solid var(--line); padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); backdrop-filter: blur(6px); }
 .form-bar .inner { max-width: 640px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
 .form-bar .btn { flex: 1; }
 .form-bar .btn-ghost { flex: 0 0 auto; }
@@ -384,12 +372,12 @@ textarea.input { min-height: 140px; resize: vertical; line-height: 1.5; }
 /* ---------- Bottom nav (phones) ---------- */
 .bottom-nav { display: none; }
 @media (max-width: 640px) {
-  .bottom-nav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(255,255,255,0.97); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); backdrop-filter: blur(6px); }
+  .bottom-nav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgb(250 253 252 / 0.97); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); backdrop-filter: blur(6px); }
   .bottom-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; text-decoration: none; color: var(--ink-3); font-size: 0.72rem; font-weight: 600; position: relative; }
   .bottom-nav a[aria-current="page"] { color: var(--brand); }
   .bottom-nav a::before { content: ""; position: absolute; top: 0; left: 28%; right: 28%; height: 3px; border-radius: 0 0 3px 3px; background: var(--brand); transform: scaleX(0); transition: transform 240ms var(--spring); }
   .bottom-nav a[aria-current="page"]::before { transform: scaleX(1); }
-  .bottom-nav .badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #c93a52; color: #fff; font-size: 0.68rem; display: grid; place-items: center; }
+  .bottom-nav .badge { position: absolute; top: 6px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #b42d45; color: #fff; font-size: 0.68rem; display: grid; place-items: center; }
   body.has-bottom-nav { padding-bottom: 64px; }
 }
 
@@ -435,7 +423,7 @@ textarea.input { min-height: 140px; resize: vertical; line-height: 1.5; }
 .tv-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,0.4); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
 .tv-arrow.left { left: 8px; }
 .tv-arrow.right { right: 8px; }
-.tv-link { position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%); display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid #fff; background: rgba(138, 106, 18,0.92); color: #fff; font: 600 0.95rem var(--font-body); cursor: pointer; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+.tv-link { position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%); display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid #fff; background: rgb(10 112 102 / 0.92); color: #fff; font: 600 0.95rem var(--font-body); cursor: pointer; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
 .tv-link-row .tv-link { position: relative; top: auto; left: auto; transform: none; }
 .tv-unlink { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.25); font-size: 0.75rem; }
 .tv-bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; padding: 10px; background: linear-gradient(transparent, rgba(0,0,0,0.45)); }
@@ -529,7 +517,7 @@ textarea.input { min-height: 140px; resize: vertical; line-height: 1.5; }
 @media (min-width: 760px) { .trust-strip { grid-template-columns: repeat(3, 1fr); } }
 .trust-item { display: flex; gap: 12px; align-items: flex-start; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .trust-item p { margin: 2px 0 0; color: var(--ink-2); font-size: 0.9rem; }
-.trust-icon { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--brass-tint); color: var(--brass-ink); box-shadow: inset 0 0 0 1px rgba(198, 148, 52, 0.25); }
+.trust-icon { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--brand-tint); color: var(--brand); }
 
 /* Photo-first listing cards */
 .listing-grid { gap: 20px; }
@@ -553,18 +541,13 @@ textarea.input { min-height: 140px; resize: vertical; line-height: 1.5; }
 .how-num { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; margin-bottom: 12px; }
 
 /* Owners band: warm and inviting */
-.owner-band { display: grid; gap: 18px; align-items: center; padding: 28px 24px; border-radius: 24px; background: linear-gradient(135deg, var(--brass-tint), #f6e6c4); border: 1px solid rgba(198, 148, 52, 0.35); }
+.owner-band { display: grid; gap: 18px; align-items: center; padding: 28px 24px; border-radius: 24px; background: var(--brand-tint); border: 1px solid var(--line-strong); }
 .owner-band h2 { margin: 10px 0 8px; }
 .owner-band p { margin: 0; color: var(--ink-2); max-width: 60ch; }
 @media (min-width: 900px) { .owner-band { grid-template-columns: 1fr auto; padding: 36px 40px; } }
 
-/* Gentle entrance (switched off under "reduce motion" by the rule above). */
 @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .fade-up { animation: fade-up 420ms var(--ease) both; }
-.listing-grid > * { animation: fade-up 420ms var(--ease) both; }
-.listing-grid > *:nth-child(2) { animation-delay: 50ms; }
-.listing-grid > *:nth-child(3) { animation-delay: 100ms; }
-.listing-grid > *:nth-child(4) { animation-delay: 150ms; }
 .section-head a { white-space: nowrap; flex: none; }
 @media (max-width: 759px) {
   .trust-strip { gap: 8px; }
@@ -576,7 +559,7 @@ textarea.input { min-height: 140px; resize: vertical; line-height: 1.5; }
 /* Fixed Book bar on phones (listing page). Desktop keeps the sticky price box instead. */
 .book-bar { display: none; }
 @media (max-width: 899px) {
-  .book-bar { display: flex; align-items: center; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 254, 251, 0.97); border-top: 1px solid var(--line); box-shadow: 0 -6px 24px rgba(64, 42, 12, 0.08); backdrop-filter: blur(6px); }
+  .book-bar { display: flex; align-items: center; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: rgb(250 253 252 / 0.97); border-top: 1px solid var(--line); box-shadow: 0 -6px 24px rgba(64, 42, 12, 0.08); backdrop-filter: blur(6px); }
   .book-bar-price { display: grid; line-height: 1.15; margin-right: auto; min-width: 0; }
   .book-bar-price b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
   .book-bar-price span { font-size: 0.76rem; color: var(--ink-2); }
@@ -586,7 +569,7 @@ textarea.input { min-height: 140px; resize: vertical; line-height: 1.5; }
 }
 
 /* Loading placeholders (a soft shimmer; still under "reduce motion"). */
-.sk { background: linear-gradient(90deg, var(--surface-2) 0%, #f9f3e8 50%, var(--surface-2) 100%); background-size: 200% 100%; animation: sk-shimmer 1.3s ease-in-out infinite; border-radius: 8px; }
+.sk { background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface) 50%, var(--surface-2) 100%); background-size: 200% 100%; animation: sk-shimmer 1.3s ease-in-out infinite; border-radius: 8px; }
 @keyframes sk-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 .sk-card { overflow: hidden; }
 .sk-art { aspect-ratio: 4 / 3; border-radius: 0; }
@@ -649,23 +632,13 @@ textarea.input { min-height: 140px; resize: vertical; line-height: 1.5; }
 }
 @media (prefers-reduced-motion: reduce) { .install-card, .oa-dot { animation: none; } }
 
-/* Part 12: motion. Sections rise into view as you scroll, done by the browser itself (no JavaScript, nothing to
-   download). Browsers without scroll-driven animations just show the content. All off under "reduce motion". */
-@keyframes reveal { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@supports (animation-timeline: view()) {
-  main .section, .trust-item, .how li, .area-tile {
-    animation: reveal linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 55%;
-  }
-}
 .area-tile:hover, .trust-item:hover { box-shadow: var(--shadow); }
 .trust-item { transition: box-shadow 220ms var(--ease); }
 .how-num { box-shadow: 0 0 0 4px var(--brand-tint); }
 /* ── Part 13: owner dashboard and listing score ─────────────────────────── */
 .dash-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 760px) { .dash-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.dash-tile { padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; border-top: 3px solid var(--brass); }
+.dash-tile { padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; border-top: 3px solid var(--brand); }
 .dash-num { font-family: var(--font-display); font-size: 1.9rem; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 .top-listing { background: var(--brass-tint); color: var(--brass-ink); }
@@ -677,7 +650,7 @@ textarea.input { min-height: 140px; resize: vertical; line-height: 1.5; }
 /* Street View-style walking in the 3D room (Part 19) */
 .s3d-rings { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .s3d-ring { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; transition: opacity 160ms; }
-.s3d-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(255,255,255,0.92); background: rgba(138, 106, 18,0.35); box-shadow: 0 0 0 2px rgba(29, 26, 24,0.45), 0 0 18px rgba(232,201,138,0.35); transform: scaleY(0.42); }
+.s3d-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(255,255,255,0.92); background: rgb(10 112 102 / 0.35); box-shadow: 0 0 0 2px rgba(29, 26, 24,0.45), 0 0 18px rgba(232,201,138,0.35); transform: scaleY(0.42); }
 .s3d-ring:hover::before, .s3d-ring:focus-visible::before { background: rgba(232,201,138,0.55); border-color: #fff; }
 .s3d-walk { position: absolute; left: 12px; right: 12px; bottom: calc(58px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; pointer-events: none; animation: s3d-fade 300ms ease both; }
 .s3d-walk > * { pointer-events: auto; }
@@ -695,71 +668,55 @@ textarea.input { min-height: 140px; resize: vertical; line-height: 1.5; }
 .s3d-step:disabled { opacity: 0.4; cursor: default; }
 
 /* ==========================================================================================================
-   Part 21 (2026-11-24): photo-led and light, like Airbnb. White, near-black text, soft lines; photos bring the
-   colour. Every motion here stops under "reduce motion" (the global rule near the top).
+   Part 34 layout (like Airbnb and MakeMyTrip): a deep teal header and home band, a white search card, rows of photo
+   cards on the pale teal page. Nothing waits on an animation to be seen; every motion stops under "reduce motion".
    ========================================================================================================== */
-h1, h2 { font-family: var(--font-head); font-variation-settings: normal; letter-spacing: -0.025em; }
-h1 { font-weight: 700; }
-h2 { font-weight: 650; font-size: clamp(1.3rem, 3vw, 1.65rem); }
-
-/* Header: white glass, a soft line that becomes a shadow as you scroll (CSS only). */
-.site-header { background: rgba(255, 255, 255, 0.94); -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px); color: var(--ink); box-shadow: 0 1px 0 var(--line); }
-.site-header :focus-visible { outline-color: var(--brand); }
-.site-header .wrap { height: 72px; gap: 14px; }
-.nav a:not(.btn) { font-weight: 550; }
-@supports (animation-timeline: scroll()) {
-  .site-header { animation: hdr-shadow linear both; animation-timeline: scroll(); animation-range: 0 80px; }
-}
-@keyframes hdr-shadow { to { box-shadow: 0 1px 0 var(--line), 0 8px 24px rgba(0, 0, 0, 0.08); } }
-
-.hdr-search { flex: 1 1 auto; max-width: 480px; margin: 0 auto; display: flex; align-items: center; min-height: 50px; padding: 4px 5px 4px 20px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05); transition: box-shadow 220ms var(--ease), transform 220ms var(--ease); min-width: 0; }
-.hdr-search:hover { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08), 0 10px 24px rgba(0, 0, 0, 0.1); }
-.hdr-search:active { transform: scale(0.99); }
+.hdr-search { flex: 1 1 auto; max-width: 460px; margin: 0 auto; display: flex; align-items: center; min-height: 48px; padding: 4px 5px 4px 20px; border-radius: 999px; background: #fff; color: var(--ink); text-decoration: none; box-shadow: 0 2px 10px rgb(0 0 0 / 0.14); transition: box-shadow 220ms var(--ease); min-width: 0; }
+.hdr-search:hover { box-shadow: 0 6px 20px rgb(0 0 0 / 0.2); }
 .hs-part { display: flex; flex-direction: column; line-height: 1.2; padding-right: 14px; min-width: 0; }
-.hs-part b { font-size: 0.75rem; font-weight: 700; }
+.hs-part b { font-size: 0.74rem; font-weight: 700; }
 .hs-part span { font-size: 0.82rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hs-mid, .hs-size { border-left: 1px solid var(--line); padding-left: 14px; }
-.hs-go { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; flex: none; transition: transform 200ms var(--spring); }
-.hdr-search:hover .hs-go { transform: scale(1.06); }
+.hs-go { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; flex: none; }
 @media (max-width: 899px) { .hs-mid, .hs-size { display: none; } }
 @media (max-width: 560px) { .logo > span { display: none; } .site-header .wrap { gap: 10px; } .hdr-search { padding-left: 16px; } }
+/* On the home page the band below the header already has the big search card. */
+body:has(.home-hero) .hdr-search { visibility: hidden; }
+@media (max-width: 560px) { body:has(.home-hero) .hdr-search { display: none; } }
 
-/* Home hero: a big rounded photo, a slow settle-in zoom, and the search on frosted white. */
-.hero3 { position: relative; margin-top: 16px; border-radius: var(--radius-lg); overflow: hidden; min-height: 460px; display: flex; align-items: flex-end; isolation: isolate; background: #2a2a2a; }
-.hero3-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; animation: hero-zoom 18s cubic-bezier(0.2, 0.6, 0.2, 1) both; }
-.hero3::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.28) 45%, rgba(0, 0, 0, 0.72) 100%); }
-@keyframes hero-zoom { from { transform: scale(1.1); } to { transform: scale(1); } }
-.hero3-copy { width: 100%; padding: 32px clamp(18px, 4vw, 44px) 26px; color: #fff; animation: fade-up 700ms var(--ease) 120ms both; }
-.hero3-eyebrow { display: inline-flex; gap: 6px; align-items: center; font-size: 0.8rem; font-weight: 650; padding: 7px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.25); }
-.hero3 h1 { color: #fff; font-size: clamp(2.1rem, 5.6vw, 3.6rem); line-height: 1.04; margin: 14px 0 10px; max-width: 15ch; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.3); }
-.hero3 h1 em { font-style: normal; color: #ffb4a3; }
-.hero3-lead { max-width: 46ch; color: rgba(255, 255, 255, 0.92); margin: 0 0 20px; font-size: 1.05rem; }
-.hero3-search { display: flex; align-items: stretch; background: rgb(255 250 241 / 0.97); border-radius: 999px; padding: 6px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28); max-width: 780px; }
-.hero3-field { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 6px 20px; min-width: 0; border-radius: 999px; transition: background 160ms; }
+/* Home: the teal band continues under the header, with the headline and a white search card (MakeMyTrip style). */
+.home-hero { background: var(--header); color: #fff; padding: 18px 0 34px; border-radius: 0 0 32px 32px; }
+.home-hero h1 { color: #fff; font-size: clamp(2rem, 5vw, 3.3rem); margin: 6px 0 8px; max-width: 18ch; }
+.home-hero h1 em { font-style: normal; color: var(--mint); }
+.hero3-lead { max-width: 52ch; color: rgb(255 255 255 / 0.88); margin: 0 0 22px; font-size: 1.05rem; }
+.hero-card { background: var(--surface); color: var(--ink); border-radius: 24px; padding: 8px 8px 10px; box-shadow: 0 18px 44px rgb(0 0 0 / 0.22); max-width: 900px; }
+.hero-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 4px 4px 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.hero-tabs::-webkit-scrollbar { display: none; }
+.hero-tabs a { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; color: var(--ink-2); font-weight: 650; text-decoration: none; transition: background 160ms, color 160ms; }
+.hero-tabs a:hover { background: var(--surface-2); color: var(--ink); }
+.hero-tabs a[aria-current="page"] { background: var(--brand-tint); color: var(--brand-strong); }
+.hero3-search { display: flex; align-items: stretch; gap: 6px; }
+.hero3-field { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 8px 18px; min-width: 0; border-radius: 16px; background: var(--bg); transition: background 160ms, box-shadow 160ms; }
 .hero3-field:hover { background: var(--surface-2); }
-.hero3-field:focus-within { background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--brand); }
-.hero3-field label { font-size: 0.75rem; font-weight: 700; color: var(--ink); }
-.hero3-field select { border: 0; background: transparent; font: inherit; font-size: 0.95rem; color: var(--ink-2); padding: 2px 0; min-height: 30px; -webkit-appearance: none; appearance: none; cursor: pointer; width: 100%; outline: none; }
-.hero3-field-mid { border-left: 1px solid var(--line); border-right: 1px solid var(--line); border-radius: 0; }
-.hero3-go { border: 0; border-radius: 999px; background: var(--brand); color: #fff; font: inherit; font-weight: 700; padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; min-height: 54px; transition: transform 180ms var(--ease), box-shadow 220ms var(--ease); }
-.hero3-go:hover { box-shadow: 0 10px 24px rgba(242, 159, 5, 0.45); transform: translateY(-1px); }
+.hero3-field:focus-within { box-shadow: inset 0 0 0 2px var(--brand); }
+.hero3-field label { font-size: 0.74rem; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.hero3-field select { border: 0; background: transparent; font: 600 1.05rem var(--font-body); color: var(--ink); padding: 2px 0; min-height: 32px; -webkit-appearance: none; appearance: none; cursor: pointer; width: 100%; outline: none; }
+.hero3-go { border: 0; border-radius: 16px; background: var(--brand); color: #fff; font: 700 1.05rem var(--font-body); padding: 0 28px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; min-height: 60px; transition: background 160ms, transform 160ms var(--ease); }
+.hero3-go:hover { background: var(--brand-strong); }
 .hero3-go:active { transform: scale(0.97); }
-.hero3-stats { margin: 14px 0 0; font-size: 0.9rem; color: rgba(255, 255, 255, 0.92); }
+.hero3-stats { margin: 16px 0 0; font-size: 0.92rem; color: var(--mint); font-weight: 600; }
 @media (max-width: 720px) {
-  .hero3 { min-height: 560px; border-radius: 20px; }
-  .hero3-search { flex-direction: column; border-radius: 20px; }
-  .hero3-field { border-radius: 12px; padding: 8px 14px; }
-  .hero3-field-mid { border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .hero3-go { margin-top: 6px; }
+  .home-hero { border-radius: 0 0 24px 24px; padding-bottom: 26px; }
+  .hero3-search { flex-direction: column; }
+  .hero3-go { min-height: 54px; }
 }
 
 /* Category row (scrolls sideways on phones; no scrollbar). */
-.cats { display: flex; gap: clamp(20px, 4vw, 36px); overflow-x: auto; padding: 20px 4px 0; margin-top: 6px; scrollbar-width: none; border-bottom: 1px solid var(--line); scroll-snap-type: x proximity; }
+.cats { display: flex; gap: 10px; overflow-x: auto; padding: 22px 2px 4px; scrollbar-width: none; scroll-snap-type: x proximity; }
 .cats::-webkit-scrollbar { display: none; }
-.cat { flex: none; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 4px 2px 14px; color: var(--ink-3); text-decoration: none; font-size: 0.8rem; font-weight: 650; border-bottom: 2px solid transparent; min-height: 44px; transition: color 160ms, border-color 220ms var(--ease); scroll-snap-align: start; white-space: nowrap; }
-.cat:hover { color: var(--ink); border-bottom-color: var(--line-strong); }
-.cat svg { transition: transform 240ms var(--spring); }
-.cat:hover svg { transform: translateY(-2px) scale(1.1); }
+.cat { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); text-decoration: none; font-size: 0.9rem; font-weight: 650; scroll-snap-align: start; white-space: nowrap; transition: border-color 160ms, color 160ms, background 160ms; }
+.cat svg { color: var(--brand); }
+.cat:hover { border-color: var(--brand); color: var(--ink); background: var(--brand-tint); }
 .section-tight { margin-top: 28px; }
 
 /* The grid: 1, 2, 3 then 4 columns. */
@@ -770,7 +727,7 @@ h2 { font-weight: 650; font-size: clamp(1.3rem, 3vw, 1.65rem); }
 
 /* Cards: photos first, then text on the page (no box), Airbnb style. */
 .lc { position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.cp { position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 20 / 19; background: linear-gradient(100deg, #f1f1f1 30%, #fafafa 50%, #f1f1f1 70%) 0 0 / 300% 100%; animation: shimmer 1.6s linear infinite; }
+.cp { position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 20 / 19; background: linear-gradient(100deg, var(--surface-2) 30%, var(--surface) 50%, var(--surface-2) 70%) 0 0 / 300% 100%; animation: shimmer 1.6s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
 .cp-track { display: flex; width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .cp-track::-webkit-scrollbar { display: none; }
@@ -778,7 +735,7 @@ h2 { font-weight: 650; font-size: clamp(1.3rem, 3vw, 1.65rem); }
 .cp-track > img { opacity: 0; transition: opacity 360ms var(--ease), transform 700ms var(--ease); }
 .cp-track > img.is-loaded { opacity: 1; }
 .lc:hover .cp-track > img { transform: scale(1.045); }
-.cp-badge { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: rgb(255 250 241 / 0.96); color: var(--ink); font-size: 0.75rem; font-weight: 700; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14); pointer-events: none; }
+.cp-badge { position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: rgb(250 253 252 / 0.96); color: var(--ink); font-size: 0.75rem; font-weight: 700; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14); pointer-events: none; }
 .cp-badge-verified { color: var(--verified); }
 .cp-badge-sample { color: var(--ink-2); font-weight: 600; }
 .cp-arrow { position: absolute; top: 50%; margin-top: -16px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.94); color: var(--ink); display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); cursor: pointer; opacity: 0; transition: opacity 200ms, transform 180ms var(--ease); }
@@ -791,7 +748,7 @@ h2 { font-weight: 650; font-size: clamp(1.3rem, 3vw, 1.65rem); }
 .cp-dots { position: absolute; bottom: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; pointer-events: none; }
 .cp-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); transition: transform 220ms var(--ease), background 220ms; }
 .cp-dots i.on { background: #fff; transform: scale(1.3); }
-.cp .save-btn { top: 10px; right: 10px; width: 40px; height: 40px; background: rgb(255 250 241 / 0.92); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.cp .save-btn { top: 10px; right: 10px; width: 40px; height: 40px; background: rgb(250 253 252 / 0.92); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .lc-body { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--ink); padding: 0 2px; min-width: 0; border-radius: 8px; }
 .lc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .lc-place { font-weight: 650; font-size: 0.97rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -865,59 +822,26 @@ h2 { font-weight: 650; font-size: clamp(1.3rem, 3vw, 1.65rem); }
 .ld-grid .stack { gap: 0; }
 .ld-grid .sticky-side { gap: 16px; }
 .ld-grid .sticky-side > .card { border-radius: 16px; border-color: var(--line); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12); padding: 24px; }
-/* Part 22: the wordmark, bold and friendly beside the open-door mark. */
-.logo { font-family: var(--font-head); font-variation-settings: normal; font-weight: 800; font-size: 1.4rem; letter-spacing: -0.035em; color: var(--ink); }
-.logo small { font-weight: 600; letter-spacing: 0; color: var(--ink-3); margin-top: -2px; }
-
-
-/* Part 22b: gold + black. The main calls to action are bright gold with black text (8:1). */
-.btn-primary, .site-header .btn-primary { background: var(--gold); color: var(--ink); }
-.btn-primary:hover, .site-header .btn-primary:hover { background: var(--gold-strong); box-shadow: 0 8px 20px -8px rgba(242, 159, 5, 0.7); }
-.hs-go, .hero3-go { background: var(--gold); color: var(--ink); }
-.hero3-go:hover { box-shadow: 0 10px 24px rgba(242, 159, 5, 0.5); }
-.hero3 h1 em { color: #ffc24d; }
-.logo small { color: var(--brand); }
-
-/* Part 26: colour and motion. Soft warm light behind every page, a gold sheen across the main buttons, the hero's
-   gold words catching the light, a slowly drifting gradient on dark bands, and pages that fade in. The global
-   "reduce motion" rule above switches all of it off. */
-body { background: radial-gradient(900px 420px at 6% -120px, rgb(242 159 5 / 0.24), transparent 70%) no-repeat, radial-gradient(760px 360px at 96% -140px, rgb(255 198 92 / 0.22), transparent 70%) no-repeat, radial-gradient(1200px 600px at 50% 110%, rgb(242 159 5 / 0.12), transparent 70%) fixed, var(--bg); }
-.btn-primary, .hero3-go { position: relative; overflow: hidden; isolation: isolate; }
-.btn-primary::after, .hero3-go::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%); transform: translateX(-130%); transition: transform 700ms var(--ease); }
-.btn-primary:hover::after, .btn-primary:focus-visible::after, .hero3-go:hover::after, .hero3-go:focus-visible::after { transform: translateX(130%); }
-.hero3 h1 em { background: linear-gradient(100deg, #ffc24d 0%, #ffc24d 40%, #fff0c2 50%, #ffc24d 60%, #f29f05 100%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: gold-sheen 2.8s var(--ease) 0.8s both; }
-@keyframes gold-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
-.hero3::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 70% at 0% 100%, rgb(242 159 5 / 0.28), transparent 70%), radial-gradient(50% 60% at 100% 0%, rgb(214 69 69 / 0.18), transparent 70%); mix-blend-mode: soft-light; }
-.owner-cta { background: linear-gradient(125deg, #1f2260 0%, #2b2f7a 40%, #4a2a6e 70%, #1f2260 100%) 0 0 / 260% 260%; animation: band-drift 16s ease-in-out infinite alternate; }
-@keyframes band-drift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
-.lc:hover .cp { box-shadow: 0 0 0 2px var(--gold), 0 14px 30px -14px rgb(242 159 5 / 0.55); transition: box-shadow 240ms var(--ease); }
-.cat:hover svg { color: var(--brand); filter: drop-shadow(0 4px 6px rgb(242 159 5 / 0.45)); }
-.cp-badge-verified { background-image: linear-gradient(100deg, transparent 40%, rgb(242 159 5 / 0.4) 50%, transparent 60%); background-size: 250% 100%; background-repeat: no-repeat; animation: badge-glint 1.4s var(--ease) 1.2s both; }
-@keyframes badge-glint { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+/* Part 34: section headings with a teal arrow link; homes in rows that scroll sideways on the home page (like Airbnb). */
+.section-head h2 { margin: 0; }
+.section-head a { font-weight: 650; color: var(--brand); text-decoration: none; }
+.section-head a:hover { text-decoration: underline; }
+.listing-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 78%); grid-template-columns: none; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 6px; overscroll-behavior-x: contain; }
+.listing-row::-webkit-scrollbar { display: none; }
+.listing-row > * { scroll-snap-align: start; }
+@media (min-width: 560px) { .listing-row { grid-auto-columns: calc((100% - 18px) / 2); grid-template-columns: none; } }
+@media (min-width: 900px) { .listing-row { grid-auto-columns: calc((100% - 36px) / 3); } }
+@media (min-width: 1200px) { .listing-row { grid-auto-columns: calc((100% - 54px) / 4); } }
+.lc:hover .cp { box-shadow: 0 14px 30px -14px rgb(7 94 86 / 0.5); transition: box-shadow 240ms var(--ease); }
+.cp-badge-verified, .chip-verified { background-color: var(--surface); }
+.site-footer { border-top: 0; background: var(--header); color: rgb(255 255 255 / 0.86); }
+.site-footer a { color: #fff; }
+.site-footer b { color: #fff; font: 700 1.2rem var(--font-display); letter-spacing: -0.03em; }
+.site-footer .select { background: rgb(255 255 255 / 0.1); color: #fff; border-color: rgb(255 255 255 / 0.3); }
+.site-footer .select option { color: var(--ink); }
+.site-footer :focus-visible { outline-color: #fff; }
 .page-enter { animation: page-in 240ms var(--ease) both; }
 @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
-
-/* Part 33 (2026-11-28, the user: "more saffron … hues on the header bars, hues on the pages"): the header is a saffron
-   band with dark ink (7.9:1 or more across the gradient) and a thin indigo rule; indigo stays for the Log in button,
-   the search button, links and selected things. The pages get warmer saffron washes and saffron accents. */
-.site-header { background: linear-gradient(105deg, #f29f05 0%, #f7b12e 55%, #ffc65c 100%); color: #1c1b29; box-shadow: inset 0 -3px 0 #2b2f7a; }
-.site-header :focus-visible { outline-color: #1f2260; }
-.logo, .nav a:not(.btn) { color: #1c1b29; }
-.logo small { color: #4a2c00; }
-.nav a:not(.btn):hover { background: rgb(28 27 41 / 0.08); }
-.site-header .btn-primary, .site-header .btn-primary:hover { background: var(--brand); color: #fff; box-shadow: none; }
-.site-header .btn-ghost { color: #1c1b29; border-color: rgb(28 27 41 / 0.35); }
-.site-header .btn-ghost:hover { background: rgb(28 27 41 / 0.08); }
-.hdr-search { border-color: transparent; background: #fffaf1; }
-.site-header .hs-go { background: var(--brand); color: #fff; }
-@keyframes hdr-shadow { to { box-shadow: inset 0 -3px 0 #2b2f7a, 0 8px 24px rgb(138 75 0 / 0.28); } }
-.section-head h2::after { content: ""; display: block; width: 44px; height: 4px; margin-top: 6px; border-radius: 4px; background: linear-gradient(90deg, var(--gold), #ffc65c); }
-.cat svg { color: var(--brass-ink); }
-.locality-chips a:not([aria-current]) { background: var(--brass-tint); border-color: transparent; }
-.bottom-nav a::before { background: var(--gold); }
-.site-footer { border-top: 4px solid var(--gold); }
-:root { --shadow: 0 1px 2px rgb(43 47 122 / 0.06), 0 6px 16px rgb(43 47 122 / 0.07); --shadow-lift: 0 2px 6px rgb(43 47 122 / 0.08), 0 14px 32px rgb(43 47 122 / 0.16); }
-.cp-badge-verified, .chip-verified { background-color: var(--surface); }
 /* Part 27: smooth page changes (view transitions). Pages cross-fade; a home's first card photo and its page's main
    photo share a name (--morph, set on .cp and .pm), so the photo glides from the card into place. */
 .cp-track > img:first-child, .pm-main img, .pm-slide:first-child img { view-transition-name: var(--morph, none); }
@@ -957,6 +881,12 @@ body { background: radial-gradient(900px 420px at 6% -120px, rgb(242 159 5 / 0.2
 .lc-why{font-size:.82rem;color:var(--verified);font-weight:600}
 .theme-toggle{display:inline-flex;align-items:center;gap:8px}.theme-toggle .select{width:auto;min-height:40px;padding:6px 10px}
 .lang-switch{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}.lang-switch .select{width:auto;min-height:40px;padding:6px 10px}.lang-suggest{margin:10px 0 0}
-.lang-menu{position:relative}.lang-menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 10px;border-radius:999px;font-weight:700;color:inherit}.lang-menu summary::-webkit-details-marker{display:none}.lang-menu summary:hover{background:rgb(28 27 41/.08)}
-.lang-list{position:absolute;right:0;top:calc(100% + 6px);z-index:60;display:grid;min-width:210px;padding:6px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lift)}.lang-list button{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.lang-list button:hover,.lang-list button[aria-current]{background:var(--brass-tint)}.lang-list small{color:var(--ink-3)}
+.lang-menu{position:relative}.lang-menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 10px;border-radius:999px;font-weight:700;color:inherit}.lang-menu summary::-webkit-details-marker{display:none}.lang-menu summary:hover{background:rgb(255 255 255/.12)}
+.lang-list{position:absolute;right:0;top:calc(100% + 6px);z-index:60;display:grid;min-width:210px;padding:6px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lift)}.lang-list button{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.lang-list button:hover,.lang-list button[aria-current]{background:var(--brand-tint)}.lang-list small{color:var(--ink-3)}
 .btn{max-width:100%}.btn-lg{white-space:normal;text-align:center}.owner-band>*{min-width:0}
+/* Part 34: the listing's "at a glance" facts as small tiles; the wordmark shows on phones where there's room. */
+.ld-highlights { gap: 10px; }
+.ld-highlights > span { display: block; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; font-size: 0.92rem; color: var(--ink-2); }
+.ld-highlights svg { display: inline-block; vertical-align: -5px; margin-right: 6px; color: var(--brand); }
+@media (max-width: 560px) { body:has(.home-hero) .logo > span { display: block; } .hero-tabs a { padding: 0 12px; gap: 6px; } }
+.s3d-side { min-width: 0; flex: 1; padding: 0; font-size: 1.1rem; }

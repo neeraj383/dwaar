@@ -147,6 +147,7 @@ export const kn: Partial<Record<MessageKey, string>> = {
   "auth.r3": "ನಿಮ್ಮ ನಂಬರ್ ಮಾಲೀಕರಿಂದ ಮರೆಯಾಗಿರುತ್ತದೆ.",
   "auth.other": "ಮನೆ ಅಥವಾ ವಾಸ್ತವ್ಯ ಲಿಸ್ಟ್ ಮಾಡುತ್ತಿದ್ದೀರಾ? ಇಲ್ಲಿ ಲಾಗ್ ಇನ್ ಮಾಡಿ",
 
+  "foot.team": "ತಂಡದ ಲಾಗಿನ್",
   "foot.threeD": "3D ಮನೆ ಟೂರ್‌ಗಳು",
   "cat.threeD": "3D ಟೂರ್‌ಗಳು",
 

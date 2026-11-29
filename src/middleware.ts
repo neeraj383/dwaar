@@ -27,7 +27,7 @@ function fromThisPc(req: NextRequest): boolean {
 }
 
 const PAGE = `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>Private preview · Dwaar</title>
+<meta name="robots" content="noindex"><title>Private preview · Moovin</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fbf8f3;color:#12252b;font:16px/1.5 system-ui,sans-serif;padding:24px}
 main{max-width:360px;text-align:center}h1{font-size:1.4rem;margin:0 0 8px}p{color:#3a4b51;margin:0}</style></head>
 <body><main id="main"><h1>Private preview</h1><p>This link needs its preview key. Open the full link you were sent (it ends in <b>?key=…</b>).</p></main></body></html>`;

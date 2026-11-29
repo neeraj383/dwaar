@@ -714,4 +714,14 @@ export const migrations: Migration[] = [
     ALTER TABLE scene_3d ADD COLUMN showcase_title TEXT;
     `,
   },
+  {
+    id: 18,
+    name: "the team approves floor plans",
+    sql: `
+    -- Part 35: our team approves an owner's floor plan after it's published (like homes: shown at once, checked after).
+    -- Saving the plan again clears the approval, so every change gets looked at.
+    ALTER TABLE floor_plans ADD COLUMN reviewed_at TEXT;
+    ALTER TABLE floor_plans ADD COLUMN reviewed_by INTEGER REFERENCES users(id);
+    `,
+  },
 ];

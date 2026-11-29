@@ -7,6 +7,7 @@
 //
 // Options: --only=auth,search (run some suites)   --keep (leave the check server running at the end)
 import { spawn, spawnSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,7 +21,7 @@ const DATA = path.join(APP, ".check");
 const args = process.argv.slice(2);
 const only = args.find((a) => a.startsWith("--only="))?.slice(7).split(",");
 const keep = args.includes("--keep");
-const SUITES = ["auth", "listings", "capture", "search", "visits", "stays", "personal", "trust", "pages"];
+const SUITES = ["auth", "listings", "capture", "search", "visits", "stays", "personal", "trust", "team", "pages"];
 
 const results = [];
 const record = (suite, ok, msg) => { results.push({ suite, ok, msg }); console.log(`${ok ? "PASS" : "FAIL"}  [${suite}] ${msg}`); };
@@ -53,10 +54,13 @@ function startServer() {
     PUBLIC_URL: BASE,
     SWEEP_MS: "1500",
     PUSH_MODE: "dev", // pushes are printed and counted, never sent to Google or Apple
-    APP_NAME: "Dwaar",
+    APP_NAME: "Moovin",
     PREVIEW_KEY: "check-preview-key", // the phone-link gate (src/middleware.ts) is on, as with npm run phone
     THREED_MODE: "remote", // 3D rooms wait for the GPU worker, like the live site; the capture suite plays the worker
     WORKER_TOKEN: "check-worker-token-0123456789abcdefghij",
+    // Part 35: the team login, with a code used only by the checks (scripts/check/team.mjs).
+    TEAM_LOGIN_NAME: "checkteam",
+    TEAM_LOGIN_HASH: (() => { const salt = "0123456789abcdef0123456789abcdef"; return `scrypt:${salt}:${crypto.scryptSync("check-team-code-2468", salt, 64).toString("hex")}`; })(),
   };
   const child = spawn(process.execPath, [path.join(APP, "node_modules/next/dist/bin/next"), "dev", "-p", String(PORT)], {
     cwd: APP, env, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32",

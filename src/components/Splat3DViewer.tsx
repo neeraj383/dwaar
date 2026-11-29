@@ -72,7 +72,10 @@ export function Splat3DViewer({ roomName, three, onClose }: Props) {
   // Glide to a stop, keeping the heading (reduced motion: jump). A new step takes over from a glide still under
   // way, and a timer finishes any glide the browser stopped drawing (a tab sent to the background mid-step).
   const glide = useRef(0);
+  const holdRef = useRef<0 | 1 | -1>(0); // ↑/W or Forward held down: keep walking stop to stop (2026-11-29)
+  const sideRef = useRef(0); // -1, 0 or 1: a small step to the left or right of the current stop
   const goTo = useCallback((i: number) => {
+    sideRef.current = 0;
     const v = viewerRef.current, now = pose();
     if (!walk || !v?.controls || !now) return;
     const to = walk.stops[i].p;
@@ -95,7 +98,12 @@ export function Splat3DViewer({ roomName, three, onClose }: Props) {
     moving.current = true;
     const ms = Math.min(900, 380 + (len(sub(to, from)) / gap) * 120);
     const t0 = performance.now();
-    const finish = () => { if (glide.current === id) { set(to); moving.current = false; glide.current++; } };
+    const finish = () => {
+      if (glide.current !== id) return;
+      set(to); moving.current = false; glide.current++;
+      const hold = holdRef.current; // still held: carry on to the next stop
+      if (hold) setTimeout(() => { if (holdRef.current === hold) stepRef.current(hold); }, 0);
+    };
     const tick = (t: number) => {
       if (glide.current !== id) return;
       const k = ease(Math.min(1, (t - t0) / ms));
@@ -108,7 +116,7 @@ export function Splat3DViewer({ roomName, three, onClose }: Props) {
 
   const step = useCallback((sign: 1 | -1) => {
     const now = pose();
-    if (!walk || !now) return;
+    if (!walk || !now || moving.current) return; // mid-glide: a held key carries on when the glide ends
     const origin = hereRef.current !== null ? walk.stops[hereRef.current].p : now.pos;
     const next = stepFrom(walk, origin, mul(now.dir, sign), gap * 3);
     if (next !== null) goTo(next);
@@ -116,6 +124,42 @@ export function Splat3DViewer({ roomName, three, onClose }: Props) {
 
   const stepRef = useRef(step);
   stepRef.current = step;
+
+  // A small step sideways (about a third of a stop gap: further shows smears on weak rooms) and back, keeping the heading: more freedom to look past things
+  // without leaving the filmed path, where the 3D stays sharp (2026-11-29).
+  const nudge = useCallback((sign: 1 | -1) => {
+    const v = viewerRef.current, now = pose();
+    if (!walk || !v?.camera || !v.controls || !now || hereRef.current === null || moving.current) return;
+    const side = Math.max(-1, Math.min(1, sideRef.current + sign));
+    if (side === sideRef.current) return;
+    sideRef.current = side;
+    const u = walk.up, d = now.dir;
+    const r: Vec3 = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]];
+    const rl = len(r) || 1;
+    const to = addv(walk.stops[hereRef.current].p, mul(r, (-side * gap * 0.3) / rl));
+    const from = now.pos;
+    const put = (p: Vec3) => {
+      if (viewerRef.current !== v || !v.camera || !v.controls) return;
+      v.camera.position.set(p[0], p[1], p[2]);
+      const t = addv(p, mul(d, now.reach));
+      v.controls.target.set(t[0], t[1], t[2]);
+      v.controls.update();
+    };
+    if (reducedMotion()) { put(to); return; }
+    const id = ++glide.current, t0 = performance.now(), ms = 320;
+    moving.current = true;
+    const end = () => { if (glide.current === id) { put(to); moving.current = false; glide.current++; } };
+    const tick = (t: number) => {
+      if (glide.current !== id) return;
+      const k = ease(Math.min(1, (t - t0) / ms));
+      put(addv(from, mul(sub(to, from), k)));
+      if (k < 1) requestAnimationFrame(tick); else end();
+    };
+    requestAnimationFrame(tick);
+    setTimeout(end, ms + 150);
+  }, [walk, gap, pose]);
+  const nudgeRef = useRef(nudge);
+  nudgeRef.current = nudge;
 
   useEffect(() => {
     let disposed = false;
@@ -132,16 +176,21 @@ export function Splat3DViewer({ roomName, three, onClose }: Props) {
     };
     const opener = document.activeElement as HTMLElement | null;
     closeBtn.current?.focus();
+    // ↑/W and ↓/S walk (hold to keep walking), ←/A and →/D step sideways. Caught before the viewer's own controls,
+    // which would slide the camera instead.
+    const WALK: Record<string, 1 | -1> = { ArrowUp: 1, w: 1, W: 1, ArrowDown: -1, s: -1, S: -1 };
+    const SIDE: Record<string, 1 | -1> = { ArrowLeft: -1, a: -1, A: -1, ArrowRight: 1, d: 1, D: 1 };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCloseRef.current();
-      // ↑/↓ walk; caught before the viewer's own controls, which would slide the camera instead.
-      if (walk && (e.key === "ArrowUp" || e.key === "ArrowDown") && !(e.target as HTMLElement)?.closest?.("input, textarea, select")) {
-        e.preventDefault();
-        e.stopPropagation();
-        stepRef.current(e.key === "ArrowUp" ? 1 : -1);
-      }
+      if (!walk || (e.target as HTMLElement)?.closest?.("input, textarea, select")) return;
+      if (e.key in WALK || e.key in SIDE) { e.preventDefault(); e.stopPropagation(); }
+      if (e.repeat) return;
+      if (e.key in WALK) { holdRef.current = WALK[e.key]; stepRef.current(WALK[e.key]); }
+      else if (e.key in SIDE) nudgeRef.current(SIDE[e.key]);
     };
+    const onKeyUp = (e: KeyboardEvent) => { if (e.key in WALK && holdRef.current === WALK[e.key]) holdRef.current = 0; };
     window.addEventListener("keydown", onKey, true);
+    window.addEventListener("keyup", onKeyUp, true);
 
     (async () => {
       try {
@@ -193,6 +242,8 @@ export function Splat3DViewer({ roomName, three, onClose }: Props) {
           c.enableZoom = false; // the wheel narrows the view instead (below), it never moves you
           c.enablePan = false;
           c.rotateSpeed = -0.4; // drag the room, not the camera, and gently
+          c.enableDamping = true; // turning eases to a stop instead of halting dead (2026-11-29)
+          c.dampingFactor = 0.12;
           const p = created.camera.position, t = c.target;
           const d: Vec3 = sub([t.x, t.y, t.z], [p.x, p.y, p.z]);
           const k = (gap * 0.02) / (len(d) || 1); // turn about a point just in front of the eye
@@ -256,6 +307,8 @@ export function Splat3DViewer({ roomName, three, onClose }: Props) {
       disposed = true;
       cancelAnimationFrame(raf);
       window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("keyup", onKeyUp, true);
+      holdRef.current = 0;
       stageEl?.removeEventListener("wheel", onWheel);
       viewerRef.current = null;
       glide.current++; // stop any glide still under way
@@ -318,12 +371,20 @@ export function Splat3DViewer({ roomName, three, onClose }: Props) {
             ) : null}
           </svg>
           <div className="s3d-steps">
-            <button type="button" className="s3d-step" onClick={() => step(1)} disabled={!canStep.fwd} aria-keyshortcuts="ArrowUp">▲ Forward</button>
-            <button type="button" className="s3d-step" onClick={() => step(-1)} disabled={!canStep.back} aria-keyshortcuts="ArrowDown">▼ Back</button>
+            <button type="button" className="s3d-step" disabled={!canStep.fwd} aria-keyshortcuts="ArrowUp"
+              onPointerDown={() => { holdRef.current = 1; step(1); }} onPointerUp={() => { holdRef.current = 0; }} onPointerLeave={() => { holdRef.current = 0; }} onPointerCancel={() => { holdRef.current = 0; }}
+              onClick={(e) => { if (e.detail === 0) step(1); }}>▲ Forward</button>
+            <button type="button" className="s3d-step" disabled={!canStep.back} aria-keyshortcuts="ArrowDown"
+              onPointerDown={() => { holdRef.current = -1; step(-1); }} onPointerUp={() => { holdRef.current = 0; }} onPointerLeave={() => { holdRef.current = 0; }} onPointerCancel={() => { holdRef.current = 0; }}
+              onClick={(e) => { if (e.detail === 0) step(-1); }}>▼ Back</button>
+            <span className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
+              <button type="button" className="s3d-step s3d-side" onClick={() => nudge(-1)} aria-keyshortcuts="ArrowLeft" aria-label="Step left">◀</button>
+              <button type="button" className="s3d-step s3d-side" onClick={() => nudge(1)} aria-keyshortcuts="ArrowRight" aria-label="Step right">▶</button>
+            </span>
           </div>
         </div>
       ) : null}
-      {ready ? <div className="s3d-hint">{walk ? "Drag to turn · rings or ↑ ↓ to walk · map to jump · scroll to zoom" : "Drag to look · pinch or scroll to move · two fingers to slide"}</div> : null}
+      {ready ? <div className="s3d-hint">{walk ? "Drag to look around · hold ↑ or Forward to walk · ◀ ▶ to step aside · scroll to zoom" : "Drag to look · pinch or scroll to move · two fingers to slide"}</div> : null}
     </div>
   );
 }

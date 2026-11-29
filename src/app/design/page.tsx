@@ -7,19 +7,19 @@ import { rupees, rupeesShort } from "@/lib/money";
 export const metadata = { title: "Design system" };
 
 const COLOURS: [string, string, string][] = [
-  ["--bg", "#fdf8ef", "Warm cream: page background (the 60%)"],
-  ["--surface", "#ffffff", "Cards and sheets"],
-  ["--surface-2", "#f6efe1", "Deeper cream: tinted boxes, inputs"],
-  ["--line", "#ece3d2", "Borders"],
-  ["--ink", "#1c1b29", "Indigo-black: main text"],
-  ["--ink-2", "#4a4858", "Secondary text"],
-  ["--gold", "#f29f05", "Saffron: button fills with dark text (7.9:1), the logo (never text on cream)"],
-  ["--brand", "#2b2f7a", "Indigo: links, focus, chips (white 11.7:1)"],
-  ["--header", "#2b2f7a", "Indigo: the header and dark bands"],
+  ["--bg", "#eef6f4", "Pale teal: the page (never plain white)"],
+  ["--surface", "#fafdfc", "Cards and sheets"],
+  ["--surface-2", "#e2f0ec", "Tinted boxes, inputs"],
+  ["--line", "#d3e5e0", "Borders"],
+  ["--ink", "#10302c", "Teal-black: main text"],
+  ["--ink-2", "#3c5853", "Secondary text"],
+  ["--brand", "#0a7066", "Moovin teal: buttons, links, focus, selected (white 6:1)"],
+  ["--header", "#075e56", "Deep teal: the header, home band and footer"],
+  ["--mint", "#7fe0d2", "Highlights on the deep teal only"],
+  ["--gold", "#ffb547", "Marigold spark: the logo door, stars, small badges"],
   ["--terracotta", "#d64545", "The heart"],
-  ["--verified", "#1f7a3a", "Only the Verified badge, always with a tick"],
-  ["--warn-ink", "#7a5300", "Warnings"],
-  ["--danger", "#b42318", "Errors, reports"],
+  ["--verified", "#1b6e34", "Only the Verified badge, always with a tick"],
+  ["--danger", "#a81f15", "Errors, reports"],
 ];
 
 // A living style guide: every token and component in one place, for designers and developers.
@@ -28,8 +28,8 @@ export default function DesignPage() {
     <div className="wrap page stack">
       <div className="row"><LogoMark size={48} /><h1 style={{ margin: 0 }}>Design system</h1></div>
       <p className="muted">
-        Teal for trust, brass for premium, terracotta for warmth, on warm cream. Green appears only for "verified".
-        Designed in Figma ("Dwaar — Design system &amp; key screens"). Built for budget Android phones at 360–390px first.
+        One brand colour, Moovin teal, with a tiny marigold spark, on a pale teal page. Green appears only for "verified".
+        Bricolage Grotesque for headings, Plus Jakarta Sans for everything else. Built for budget Android phones at 360–390px first.
       </p>
 
       <h2>Colour</h2>
@@ -45,9 +45,9 @@ export default function DesignPage() {
       <h2>Type</h2>
       <div className="card card-pad stack">
         {/* A sample of the page-title style (the page itself has one real h1). */}
-        <p className="h1-sample" style={{ margin: 0 }}>Fraunces heading</p>
+        <p className="h1-sample" style={{ margin: 0 }}>Bricolage Grotesque heading</p>
         <h2 style={{ margin: 0 }}>Section heading</h2>
-        <p style={{ margin: 0 }}>Inter body text at 16px, tabular numbers for money: {rupees(42000)} · {rupees(1850000)} · {rupeesShort(1850000)}</p>
+        <p style={{ margin: 0 }}>Plus Jakarta Sans body text at 16px, tabular numbers for money: {rupees(42000)} · {rupees(1850000)} · {rupeesShort(1850000)}</p>
       </div>
 
       <h2>Buttons</h2>

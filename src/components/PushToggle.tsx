@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import { disablePush, enablePush, pushState, type PushState } from "@/lib/client/push";
 
 const HINT: Partial<Record<PushState, string>> = {
-  "install-first": "On iPhone, first add Dwaar to your Home Screen (Share → Add to Home Screen), then turn this on from there.",
+  "install-first": "On iPhone, first add Moovin to your Home Screen (Share → Add to Home Screen), then turn this on from there.",
   blocked: "Notifications are blocked for this site. Allow them in your browser's site settings, then try again.",
   unsupported: "This browser can't show notifications. Updates still arrive in your Inbox.",
 };
 
-// "Notifications on this phone" (Part 24): visit confirmations, reminders and replies, even with Dwaar closed.
+// "Notifications on this phone" (Part 24): visit confirmations, reminders and replies, even with Moovin closed.
 export function PushToggle({ compact = false }: { compact?: boolean }) {
   const [state, setState] = useState<PushState | null>(null);
   const [busy, setBusy] = useState(false);

@@ -1,4 +1,4 @@
-// Dwaar service worker: makes the app installable and gives it a friendly offline screen.
+// Moovin service worker: makes the app installable and gives it a friendly offline screen.
 // Kept deliberately cautious, because this app shows private data:
 //   - Pages: always from the network (never stored). With no network, the offline page is shown.
 //   - Built files (/_next/static) and published tour files: kept on the phone ONLY when the server says they
@@ -6,7 +6,7 @@
 //   - API calls, uploads and everything else: never touched (straight to the network).
 // Owners' unsent shots are already safe in IndexedDB (lib/client/uploadQueue.ts); this file doesn't handle them.
 
-const VERSION = "dwaar-v2"; // v2 (Part 24): push notifications
+const VERSION = "moovin-v3"; // v2 (Part 24): push notifications; v3 (Part 34): the Moovin name and icons
 const SHELL = `${VERSION}-shell`;
 const FILES = `${VERSION}-files`;
 const OFFLINE_URL = "/offline";
@@ -96,9 +96,9 @@ self.addEventListener("push", (event) => {
       const res = await fetch("/api/push/latest", { credentials: "same-origin", cache: "no-store" });
       if (res.ok) update = (await res.json()).update;
     } catch { /* offline: show the general note */ }
-    const title = update?.title || "New update on Dwaar";
+    const title = update?.title || "New update on Moovin";
     await self.registration.showNotification(title, {
-      body: update?.body || "Open Dwaar to see it.",
+      body: update?.body || "Open Moovin to see it.",
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
       tag: "dwaar-update",

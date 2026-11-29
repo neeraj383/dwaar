@@ -36,7 +36,7 @@ declare module "@mkkellogg/gaussian-splats-3d" {
     camera: import("three").PerspectiveCamera;
     controls: {
       target: import("three").Vector3; update(): void;
-      enableZoom: boolean; enablePan: boolean; rotateSpeed: number;
+      enableZoom: boolean; enablePan: boolean; rotateSpeed: number; enableDamping: boolean; dampingFactor: number;
     } | null;
   }
 }

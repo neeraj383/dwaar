@@ -1,6 +1,6 @@
 // The confetti itself (Part 26): about 90 pieces in the brand's gold, warm rose, teal and black, thrown up from a
 // point, falling and turning for 1.6 s on a canvas over the page. It never takes clicks and removes itself.
-const COLOURS = ["#f29f05", "#ffc24d", "#e08f00", "#2b2f7a", "#5a5fc7", "#d64545", "#ffffff"]; // saffron, indigo, a rose and white (Part 27)
+const COLOURS = ["#0a7066", "#7fe0d2", "#14a394", "#ffb547", "#ffd28a", "#d64545", "#ffffff"]; // teal, mint, marigold, a rose and white (Part 34)
 const LIFE = 1600;
 
 type Piece = { x: number; y: number; vx: number; vy: number; w: number; h: number; spin: number; angle: number; colour: string; round: boolean };

@@ -218,3 +218,14 @@ test("the room never opens on a dark corner, however many tiny splats it holds",
   // A room that's dark all over still opens on its most detailed spot.
   assert.deepEqual(startOnBestSpot(walk, scores, [0.1, 0.09, 0])!.walk.stops[0].f, [0, 0, 1]);
 });
+
+test("uniqueVideos: the same video uploaded as both passes is used once (2026-11-29)", async () => {
+  const { uniqueVideos } = await import("../src/lib/threeD/core.ts");
+  const fsm = await import("node:fs"), pathm = await import("node:path"), osm = await import("node:os");
+  const dir = fsm.mkdtempSync(pathm.join(osm.tmpdir(), "uv-"));
+  const a = pathm.join(dir, "a.mp4"), b = pathm.join(dir, "b.mp4"), c = pathm.join(dir, "c.mp4");
+  fsm.writeFileSync(a, "same bytes"); fsm.writeFileSync(b, "same bytes"); fsm.writeFileSync(c, "other bytes");
+  assert.deepEqual(uniqueVideos([a, b]), [a]);
+  assert.deepEqual(uniqueVideos([a, c]), [a, c]);
+  fsm.rmSync(dir, { recursive: true, force: true });
+});

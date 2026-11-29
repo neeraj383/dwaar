@@ -33,7 +33,7 @@
 
 /* The listers' door: indigo and saffron over the photo, so it never looks like the seekers' door. */
 .auth-lister .auth-art { background: var(--header); }
-.auth-lister .auth-art::after { background: linear-gradient(160deg, rgb(43 47 122 / 0.55) 0%, rgb(31 34 96 / 0.85) 60%, rgb(242 159 5 / 0.55) 130%); }
+.auth-lister .auth-art::after { background: linear-gradient(160deg, rgb(7 94 86 / 0.5) 0%, rgb(7 94 86 / 0.85) 60%, rgb(16 48 44 / 0.9) 130%); }
 .auth-lister .auth-welcome { color: #fff; }
 .auth-lister .auth-reasons li > span { background: var(--gold); color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .auth-lister .auth-form h1::before { content: "For owners & hosts"; display: block; width: fit-content; margin-bottom: 10px; padding: 4px 10px; border-radius: 999px; background: var(--brass-tint); color: var(--brass-ink); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em; }

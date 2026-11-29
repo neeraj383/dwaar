@@ -51,7 +51,7 @@ export function InstallApp({ variant = "link" }: { variant?: "link" | "card" }) 
   }
 
   if (mode === "hidden") return null;
-  if (mode === "installed") return <span className="small" role="status">App installed ✓ Open Dwaar from your home screen.</span>;
+  if (mode === "installed") return <span className="small" role="status">App installed ✓ Open Moovin from your home screen.</span>;
 
   const button = (
     <button ref={opener} type="button" className={variant === "card" ? "btn btn-primary" : "btn btn-ghost btn-sm"} onClick={() => void install()}>
@@ -68,7 +68,7 @@ export function InstallApp({ variant = "link" }: { variant?: "link" | "card" }) 
         <div className="card card-pad install-card">
           <img src="/icons/icon-192.png" alt="" width="48" height="48" />
           <div>
-            <b>Get the Dwaar app</b>
+            <b>Get the Moovin app</b>
             <p className="small muted" style={{ margin: 0 }}>Opens full screen from your home screen, and your shots stay safe offline. No app store needed.</p>
           </div>
           {button}
@@ -78,7 +78,7 @@ export function InstallApp({ variant = "link" }: { variant?: "link" | "card" }) 
         <dialog ref={guide} className="filter-sheet" aria-label="Install on iPhone" onClose={() => opener.current?.focus()}>
           <div className="stack">
             <div className="row" style={{ justifyContent: "space-between" }}>
-              <h2 style={{ fontSize: "1.2rem", margin: 0 }}>Add Dwaar to your home screen</h2>
+              <h2 style={{ fontSize: "1.2rem", margin: 0 }}>Add Moovin to your home screen</h2>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => guide.current?.close()}>Close</button>
             </div>
             <ol className="install-steps">

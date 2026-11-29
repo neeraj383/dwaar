@@ -17,6 +17,9 @@ export const LIMITS = {
   // came through a proxy or tunnel (it has X-Forwarded-For); a visit straight to this PC has no IP to count.
   otpRequestIp: { bucket: "otp_request_ip", max: 40, windowSec: 3_600, message: "Too many login codes asked for from this network. Please wait an hour and try again." },
   otpVerifyIp: { bucket: "otp_verify_ip", max: 100, windowSec: 3_600, message: "Too many code attempts from this network. Please wait an hour and try again." },
+  // Part 35: the team login. 5 tries per 15 minutes from one network, and 20 an hour in all, whoever is trying.
+  teamLoginIp: { bucket: "team_login_ip", max: 5, windowSec: 900, message: "Too many tries. Wait 15 minutes and try again." },
+  teamLoginAll: { bucket: "team_login_all", max: 20, windowSec: 3_600, message: "The team login is paused for an hour after too many wrong tries." },
   clientError: { bucket: "client_error", max: 20, windowSec: 600, message: "Thanks, we've got enough error reports for now." },
 } satisfies Record<string, Limit>;
 

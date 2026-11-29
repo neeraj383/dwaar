@@ -2,7 +2,7 @@
 //
 // India requires every business SMS to use a template registered on DLT. Set this up once in MSG91:
 //   1. Register the sender ID and the template on a DLT portal, for example
-//      "Your Dwaar login code is ##otp##. It expires in 5 minutes. Never share it. - DWAAR"
+//      "Your Moovin login code is ##otp##. It expires in 5 minutes. Never share it. - MOOVIN"
 //   2. Add the template in MSG91 (Flow) with its DLT template ID; copy MSG91's template_id.
 //   3. Set MSG91_AUTH_KEY and MSG91_TEMPLATE_ID (and MSG91_OTP_VAR if the variable isn't called "otp").
 // The request shape is kept in buildOtpSms() (pure) so the tests can check it without sending anything.

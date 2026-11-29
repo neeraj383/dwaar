@@ -4,6 +4,7 @@
 // Two videos (waist pass, chest pass) → frames (ffmpeg) → the sharpest frames → camera positions (COLMAP)
 // → the join gate → Gaussian splats trained on the GPU (Brush) → a compact .splat for phones + the first view.
 import { spawn } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
@@ -14,15 +15,24 @@ export const SETTINGS = {
   fps: 4, // frames taken per second of video
   keepOneIn: 2, // keep the sharpest of every 2
   longSide: 1280, // frame size for COLMAP
-  trainRes: 960, // Brush training resolution (fits a 6 GB GPU)
-  trainSteps: 15_000, // Part 19: sharper than 10,000 for about 2 more minutes on an RTX 3050
-  maxSplats: 400_000,
+  // 2026-11-29 (the user chose "sharper"): 30,000 steps at 1024 px with up to 1M splats scored 30.7 dB against 30.0
+  // on held-back frames of the villa Entrance, for files about 60% bigger (11.5 vs 7 MB) and ~22 min vs 8 on an RTX 3050.
+  trainRes: 1024, // Brush training resolution (fits a 6 GB GPU)
+  trainSteps: 30_000,
+  maxSplats: 1_000_000, // 32 bytes each: at most 32 MB, inside the worker's 48 MB result limit
   minOpacity: 0.05,
   exhaustiveUpTo: 360, // match every frame with every other below this (best joins, slower)
   stepTimeoutMs: 40 * 60_000,
+  // Which features COLMAP matches frames by (2026-11-29): "aliked" (ALIKED + LightGlue, the default), "sift"
+  // (classic) or "loma" (LoMa: far too slow on a 6 GB laptop GPU, over 3 hours for one room's features). The learned
+  // ones run through ONNX and need NVIDIA's CUDA 12 libraries (cudart, cuBLAS, cuFFT, cuDNN 9) beside colmap.exe;
+  // COLMAP downloads its models itself, checking their sha256. If a learned run fails (no GPU, missing libraries),
+  // the room is worked out again with SIFT. Measured on the villa Study (292 frames): SIFT joined 49% (57% with the
+  // global mapper); ALIKED with 4096 features joined 97% with the global mapper.
+  features: (["sift", "loma"].includes(process.env.THREED_FEATURES ?? "") ? process.env.THREED_FEATURES : "aliked") as "sift" | "aliked" | "loma",
   // Which COLMAP mapper finds the camera positions: "incremental" (adds frames one by one) or "global" (GLOMAP,
-  // solves all at once). THREED_MAPPER=global to try it (2026-11-24 test).
-  mapper: (process.env.THREED_MAPPER === "global" ? "global" : "incremental") as "incremental" | "global",
+  // solves all at once). Default: global for learned features, incremental for SIFT. THREED_MAPPER overrides it.
+  mapper: (["global", "incremental"].includes(process.env.THREED_MAPPER ?? "") ? process.env.THREED_MAPPER : "auto") as "incremental" | "global" | "auto",
   minFrames: 30,
 };
 
@@ -52,6 +62,17 @@ export type PipelineHooks = {
   onBeat?: () => void; // still alive (every minute during long steps)
 };
 export type PipelineResult = { splat: Buffer; view: View | null; poses: CameraPose[]; stats: Record<string, number> };
+
+// COLMAP options for each kind of feature (SETTINGS.features).
+export const FEATURE_ARGS: Record<"sift" | "aliked" | "loma", { extract: string[]; match: string[] }> = {
+  sift: { extract: [], match: [] },
+  // ALIKED's defaults keep only ~550 points a frame (min_score 0.2), which joined 38% of the Study; 4096 / 0.05 keeps ~1,900.
+  aliked: {
+    extract: ["--FeatureExtraction.type", "ALIKED_N16ROT", "--AlikedExtraction.max_num_features", "4096", "--AlikedExtraction.min_score", "0.05"],
+    match: ["--FeatureMatching.type", "ALIKED_LIGHTGLUE"],
+  },
+  loma: { extract: ["--FeatureExtraction.type", "LOMA_B"], match: ["--FeatureMatching.type", "LOMA_B"] },
+};
 
 function run(dir: string, label: string, exe: string, args: string[], hooks: PipelineHooks, env: Record<string, string> = {}): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -118,10 +139,23 @@ async function keepSharpest(raw: string, images: string): Promise<number> {
   return kept;
 }
 
+// The videos to use, each file once (2026-11-29): when the same video was uploaded as both passes, its frames came in
+// twice, as exact duplicates, and COLMAP joined only 10% of them; built from one copy the same room joined 92%.
+export function uniqueVideos(videos: string[]): string[] {
+  const seen = new Set<string>();
+  return videos.filter((v) => {
+    const h = crypto.createHash("sha256").update(fs.readFileSync(v)).digest("hex");
+    if (seen.has(h)) return false;
+    seen.add(h);
+    return true;
+  });
+}
+
 // Runs the whole pipeline in `dir` (a fresh scratch folder). `videos` = [waist, chest] file paths.
 // On success the scratch files are deleted; on failure only the logs are kept.
-export async function runPipeline(videos: string[], dir: string, tools: ToolPaths, hooks: PipelineHooks = {}): Promise<PipelineResult> {
+export async function runPipeline(passVideos: string[], dir: string, tools: ToolPaths, hooks: PipelineHooks = {}): Promise<PipelineResult> {
   const t0 = Date.now();
+  const videos = uniqueVideos(passVideos);
   // Frames go straight into Brush's folder (set/images), so the big folder never has to move: on Windows a move can
   // fail with EPERM while a scanner still holds a file (seen after the PC woke from sleep mid-build, Part 19).
   const raw = path.join(dir, "raw"), set = path.join(dir, "set"), images = path.join(set, "images"), out = path.join(dir, "brush");
@@ -150,23 +184,43 @@ export async function runPipeline(videos: string[], dir: string, tools: ToolPath
     // lab hall (323 frames): guided matching + looser registration joined 67 frames vs 47, in about the same time.
     const colmapDir = path.dirname(tools.colmap);
     const colmapEnv = { PATH: `${colmapDir}${path.delimiter}${process.env.PATH ?? ""}`, QT_PLUGIN_PATH: path.join(colmapDir, "..", "plugins") };
-    const db = path.join(dir, "database.db");
-    fs.mkdirSync(path.join(dir, "sparse"), { recursive: true });
-    await run(dir, "3a-features", tools.colmap, [
-      "feature_extractor", "--database_path", db, "--image_path", images,
-      "--ImageReader.single_camera", "1", "--FeatureExtraction.max_image_size", "1600", "--FeatureExtraction.use_gpu", "1",
-    ], hooks, colmapEnv);
-    await run(dir, "3b-matching", tools.colmap, kept <= SETTINGS.exhaustiveUpTo
-      ? ["exhaustive_matcher", "--database_path", db, "--FeatureMatching.guided_matching", "1", "--FeatureMatching.use_gpu", "1"]
-      : ["sequential_matcher", "--database_path", db, "--SequentialMatching.overlap", "25", "--FeatureMatching.guided_matching", "1", "--FeatureMatching.use_gpu", "1"],
-    hooks, colmapEnv);
-    await run(dir, "3c-mapping", tools.colmap, SETTINGS.mapper === "global"
-      ? ["global_mapper", "--database_path", db, "--image_path", images, "--output_path", path.join(dir, "sparse")]
-      : [
-          "mapper", "--database_path", db, "--image_path", images, "--output_path", path.join(dir, "sparse"),
-          "--Mapper.abs_pose_min_num_inliers", "15", "--Mapper.abs_pose_min_inlier_ratio", "0.15",
-          "--Mapper.init_min_num_inliers", "50", "--Mapper.init_min_tri_angle", "8",
-        ], hooks, colmapEnv);
+    const locate = async (kind: "sift" | "aliked" | "loma") => {
+      const db = path.join(dir, "database.db");
+      for (const f of [db, `${db}-wal`, `${db}-shm`]) fs.rmSync(f, { force: true });
+      fs.rmSync(path.join(dir, "sparse"), { recursive: true, force: true });
+      fs.mkdirSync(path.join(dir, "sparse"), { recursive: true });
+      const learned = kind !== "sift";
+      await run(dir, "3a-features", tools.colmap, [
+        "feature_extractor", "--database_path", db, "--image_path", images,
+        "--ImageReader.single_camera", "1", "--FeatureExtraction.max_image_size", "1600", "--FeatureExtraction.use_gpu", "1",
+        ...FEATURE_ARGS[kind].extract,
+      ], hooks, colmapEnv);
+      // Guided matching only for SIFT: with ALIKED + LightGlue it crashes COLMAP 4.2.1 on Windows (0xC0000409).
+      // Learned features always match in sequence: matching every frame with every other took 28–74 s a block (too slow).
+      const matchArgs = [...(learned ? [] : ["--FeatureMatching.guided_matching", "1"]), "--FeatureMatching.use_gpu", "1", ...FEATURE_ARGS[kind].match];
+      await run(dir, "3b-matching", tools.colmap, !learned && kept <= SETTINGS.exhaustiveUpTo
+        ? ["exhaustive_matcher", "--database_path", db, ...matchArgs]
+        : ["sequential_matcher", "--database_path", db, "--SequentialMatching.overlap", "25", ...matchArgs],
+      hooks, colmapEnv);
+      const mapper = SETTINGS.mapper === "auto" ? (learned ? "global" : "incremental") : SETTINGS.mapper;
+      await run(dir, "3c-mapping", tools.colmap, mapper === "global"
+        ? ["global_mapper", "--database_path", db, "--image_path", images, "--output_path", path.join(dir, "sparse")]
+        : [
+            "mapper", "--database_path", db, "--image_path", images, "--output_path", path.join(dir, "sparse"),
+            "--Mapper.abs_pose_min_num_inliers", "15", "--Mapper.abs_pose_min_inlier_ratio", "0.15",
+            "--Mapper.init_min_num_inliers", "50", "--Mapper.init_min_tri_angle", "8",
+          ], hooks, colmapEnv);
+    };
+    let features = SETTINGS.features;
+    try {
+      await locate(features);
+    } catch (e) {
+      if (features === "sift") throw e;
+      // A learned run can fail on a PC without the CUDA 12 libraries or a GPU: work the room out with SIFT instead.
+      hooks.onStep?.(`Working out where the camera was again, the classic way (${kept} frames)`);
+      features = "sift";
+      await locate(features);
+    }
 
     // 4. Did enough of the room join into one piece? Train only the biggest piece (Brush reads sparse/0).
     const sparse = path.join(dir, "sparse");
@@ -200,6 +254,7 @@ export async function runPipeline(videos: string[], dir: string, tools: ToolPath
     const stats = {
       frames: kept, joined: verdict.biggest, joinedPct: Math.round((verdict.biggest / kept) * 100), pieces: pieces.length,
       splatsIn: result.splatsIn, splats: result.data.length / 32, seconds: Math.round((Date.now() - t0) / 1000), steps: SETTINGS.trainSteps,
+      learned: features === "sift" ? 0 : 1, // 1 = ALIKED/LoMa found the cameras, 0 = SIFT (by choice or as the fallback)
     };
     if (process.env.THREED_KEEP_WORK !== "1") tidy(dir); // debugging: THREED_KEEP_WORK=1 keeps a good run's files too
     return { splat: result.data, view: firstView(poses), poses, stats };

@@ -25,7 +25,7 @@ export function SpinRing({ filled, heading, start, size = 240 }: Props) {
           stroke={filled.has(i) ? "#3ecf8e" : "rgba(255,255,255,0.28)"} />
       ))}
       {pointer !== null ? (
-        <circle cx={c + r * Math.cos(pointer)} cy={c + r * Math.sin(pointer)} r={10} fill="#f29f05" stroke="#fff" strokeWidth={3} />
+        <circle cx={c + r * Math.cos(pointer)} cy={c + r * Math.sin(pointer)} r={10} fill="#ffb547" stroke="#fff" strokeWidth={3} />
       ) : null}
       <text x={c} y={c - 4} textAnchor="middle" fill="#fff" fontSize={30} fontWeight={700}>{filled.size}/{SEGMENTS}</text>
       <text x={c} y={c + 22} textAnchor="middle" fill="rgba(255,255,255,0.8)" fontSize={13}>

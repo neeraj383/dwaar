@@ -147,6 +147,7 @@ export const hi: Partial<Record<MessageKey, string>> = {
   "auth.r3": "आपका नंबर मालिकों से छिपा रहता है।",
   "auth.other": "घर या ठहराव लिस्ट कर रहे हैं? यहाँ लॉग इन करें",
 
+  "foot.team": "टीम लॉगिन",
   "foot.threeD": "3D होम टूर",
   "cat.threeD": "3D टूर",
 

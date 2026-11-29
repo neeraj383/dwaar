@@ -19,7 +19,7 @@ export function CopyLink({ link }: { link: string }) {
       <input id="phone-link" className="input" readOnly value={link} onFocus={(e) => e.currentTarget.select()} />
       <div className="row">
         <button type="button" className="btn btn-primary" onClick={copy}>{copied ? "Copied ✓" : "Copy link"}</button>
-        <a className="btn btn-whatsapp" href={`https://wa.me/?text=${encodeURIComponent(`Dwaar phone link: ${link}`)}`} target="_blank" rel="noopener noreferrer">
+        <a className="btn btn-whatsapp" href={`https://wa.me/?text=${encodeURIComponent(`Moovin phone link: ${link}`)}`} target="_blank" rel="noopener noreferrer">
           Send to myself on WhatsApp
         </a>
       </div>

@@ -75,7 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const images = tour?.cover ? [{ url: base + tour.cover.lg, width: 1200, alt: `${bhkLabel(l.bhk)} in ${l.locality_name}` }] : undefined;
   return {
     title, description,
-    openGraph: { title, description, type: "website", url: `${base}/listing/${l.id}`, siteName: process.env.APP_NAME || "Dwaar", images },
+    openGraph: { title, description, type: "website", url: `${base}/listing/${l.id}`, siteName: process.env.APP_NAME || "Moovin", images },
     twitter: { card: images ? "summary_large_image" : "summary", title, description },
   };
 }

@@ -3,7 +3,7 @@
 //
 // Business-started messages must use a template Meta has approved. Set this up once in WhatsApp Manager:
 //   1. A template named "dwaar_update" (category Utility, English) with the body
-//      "{{1}}\n\n{{2}}\n\nYou're getting this because you turned on WhatsApp updates on Dwaar."
+//      "{{1}}\n\n{{2}}\n\nYou're getting this because you turned on WhatsApp updates on Moovin."
 //   2. Set WHATSAPP_TOKEN (a permanent system-user token), WHATSAPP_PHONE_NUMBER_ID, and if different
 //      WHATSAPP_TEMPLATE and WHATSAPP_LANG (default "en").
 // Template values may not hold new lines, tabs or more than 4 spaces in a row, so the text is flattened.
@@ -49,7 +49,7 @@ export function buildWhatsAppUpdate(e164: string, title: string, details: string
           type: "body",
           parameters: [
             { type: "text", text: flatten(title, 200) || "Update" },
-            { type: "text", text: flatten(details, 800) || "Open Dwaar to see it." },
+            { type: "text", text: flatten(details, 800) || "Open Moovin to see it." },
           ],
         }],
       },
