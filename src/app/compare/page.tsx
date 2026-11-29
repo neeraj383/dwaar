@@ -31,7 +31,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
     );
   }
 
-  // Index of the lowest (or highest) value in a list, for the ★.
+  // Index of the lowest (or highest) value in a list, marked Best.
   const bestOf = (vals: (number | null)[], low = true) => {
     const ok = vals.filter((v): v is number => v !== null);
     if (ok.length < 2 || new Set(ok).size === 1) return [];
@@ -57,8 +57,8 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
     { label: "Move in", values: homes.map((h) => availableLabel(h.available_from)) },
     { label: "Who can rent", values: homes.map((h) => parseJsonList(h.tenant_prefs).map((p) => TENANT_PREFS[p as keyof typeof TENANT_PREFS]).join(", ")) },
     { label: "Pets", values: homes.map((h) => (h.pets_allowed ? "Allowed" : "No")) },
-    { label: "Tour", values: homes.map((h) => (h.verified_tour ? `✓ Verified, ${daysAgo(h.tour_captured_at)}` : covers.has(h.id) ? "Tour, not verified" : "No tour yet")) },
-    ...allAmen.map((a) => ({ label: AMENITIES[a as keyof typeof AMENITIES], values: amen.map((s) => (s.has(a) ? "✓" : "–")) })),
+    { label: "Tour", values: homes.map((h) => (h.verified_tour ? `Verified, ${daysAgo(h.tour_captured_at)}` : covers.has(h.id) ? "Tour, not verified" : "No tour yet")) },
+    ...allAmen.map((a) => ({ label: AMENITIES[a as keyof typeof AMENITIES], values: amen.map((s) => (s.has(a) ? "Yes" : "–")) })),
   ];
 
   const base = process.env.PUBLIC_URL || "http://localhost:3000";
@@ -92,7 +92,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
           </div>
         ))}
       </div>
-      <p className="tiny muted">★ marks the best value in a row. Amounts are what the owners entered; check them during your visit.</p>
+      <p className="tiny muted">The best value in each row is marked Best. Amounts are what the owners entered; check them during your visit.</p>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { AvailabilityInput } from "@/lib/availability";
 import { dayLabel, timeIN } from "@/lib/time";
+import { Close } from "@/components/Icons";
 
 type Day = { date: string; slots: string[] };
 type Props = { listingId: number; initial: AvailabilityInput; initialDays: Day[]; today: string; lastDate: string };
@@ -88,7 +89,7 @@ export function VisitTimesEditor({ listingId, initial, initialDays, today, lastD
                       <TimeSelect name={`${DAY_NAMES[wd]} from`} value={w.start} onChange={(v) => { setWeekly(weekly.map((x, j) => (j === w.i ? { ...x, start: v } : x))); touch(); }} />
                       <span className="small muted">to</span>
                       <TimeSelect name={`${DAY_NAMES[wd]} until`} value={w.end} onChange={(v) => { setWeekly(weekly.map((x, j) => (j === w.i ? { ...x, end: v } : x))); touch(); }} />
-                      <button type="button" className="btn btn-ghost btn-sm" aria-label={`Remove ${DAY_NAMES[wd]} ${label(w.start)} to ${label(w.end)}`} onClick={() => { setWeekly(weekly.filter((_, j) => j !== w.i)); touch(); }}>✕</button>
+                      <button type="button" className="btn btn-ghost btn-sm" aria-label={`Remove ${DAY_NAMES[wd]} ${label(w.start)} to ${label(w.end)}`} onClick={() => { setWeekly(weekly.filter((_, j) => j !== w.i)); touch(); }}><Close size={16} /></button>
                     </div>
                   ))}
                   <button type="button" className="linklike small" style={{ alignSelf: "flex-start" }} onClick={() => { setWeekly([...weekly, { weekday: wd, start: "18:00", end: "20:00" }]); touch(); }}>+ Add a time</button>
@@ -107,7 +108,7 @@ export function VisitTimesEditor({ listingId, initial, initialDays, today, lastD
             <input type="date" className="input date-input" aria-label="Extra date" min={today} max={lastDate} value={x.date} onChange={(e) => { setExtra(extra.map((y, j) => (j === i ? { ...y, date: e.target.value } : y))); touch(); }} />
             <TimeSelect name="from" value={x.start} onChange={(v) => { setExtra(extra.map((y, j) => (j === i ? { ...y, start: v } : y))); touch(); }} />
             <TimeSelect name="until" value={x.end} onChange={(v) => { setExtra(extra.map((y, j) => (j === i ? { ...y, end: v } : y))); touch(); }} />
-            <button type="button" className="btn btn-ghost btn-sm" aria-label="Remove extra date" onClick={() => { setExtra(extra.filter((_, j) => j !== i)); touch(); }}>✕</button>
+            <button type="button" className="btn btn-ghost btn-sm" aria-label="Remove extra date" onClick={() => { setExtra(extra.filter((_, j) => j !== i)); touch(); }}><Close size={16} /></button>
           </div>
         ))}
         <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: "flex-start" }} onClick={() => { setExtra([...extra, { date: today, start: "10:00", end: "12:00" }]); touch(); }}>+ Add an extra date</button>
@@ -120,7 +121,7 @@ export function VisitTimesEditor({ listingId, initial, initialDays, today, lastD
           <div key={i} className="time-row">
             <input type="date" className="input date-input" aria-label="Blocked date" min={today} max={lastDate} value={b.date} onChange={(e) => { setBlocked(blocked.map((y, j) => (j === i ? { ...y, date: e.target.value } : y))); touch(); }} />
             <span className="small muted">Whole day</span>
-            <button type="button" className="btn btn-ghost btn-sm" aria-label="Remove blocked date" onClick={() => { setBlocked(blocked.filter((_, j) => j !== i)); touch(); }}>✕</button>
+            <button type="button" className="btn btn-ghost btn-sm" aria-label="Remove blocked date" onClick={() => { setBlocked(blocked.filter((_, j) => j !== i)); touch(); }}><Close size={16} /></button>
           </div>
         ))}
         <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: "flex-start" }} onClick={() => { setBlocked([...blocked, { date: today, start: "06:00", end: "22:00" }]); touch(); }}>+ Block a date</button>

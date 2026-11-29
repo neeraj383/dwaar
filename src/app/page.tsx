@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ListingCard } from "@/components/ListingCard";
 import { ScamBanner } from "@/components/ScamBanner";
 import { FirstVisitTour } from "@/components/FirstVisitTour";
-import { Bed, Chat, Family, Home as HomeIcon, Lock, Paw, Rupee, Search, ShieldCheck, Sofa, Spin360 } from "@/components/Icons";
+import { Bed, Chat, Cube, Family, Home as HomeIcon, Lock, Paw, Play, Rupee, Search, ShieldCheck, Sofa } from "@/components/Icons";
 import { allLocalities, homeStats, liveListings, popularAreas } from "@/lib/queries";
 import { CITIES, nearestShrine } from "@/lib/places";
 import { getCurrentUser } from "@/lib/auth";
@@ -23,8 +23,8 @@ const TRUST: { icon: React.ReactNode; title: MessageKey; text: MessageKey }[] = 
 // label: a message key, or plain text for BHK sizes (the same in every language).
 const CATEGORIES: { label: MessageKey | string; href: string; icon: React.ReactNode }[] = [
   { label: "cat.verified", href: "/rent?verified=1", icon: <ShieldCheck size={22} /> },
-  { label: "cat.threeD", href: "/3d", icon: <Spin360 size={22} /> }, // Part 33: the 3D showcase
-  { label: "cat.tour", href: "/rent?tour=1", icon: <Spin360 size={22} /> },
+  { label: "cat.threeD", href: "/3d", icon: <Cube size={22} /> }, // Part 33: the 3D showcase
+  { label: "cat.tour", href: "/rent?tour=1", icon: <Play size={22} /> },
   { label: "1 BHK", href: "/rent?bhk=1", icon: <Bed size={22} /> },
   { label: "2 BHK", href: "/rent?bhk=2", icon: <Bed size={22} /> },
   { label: "3 BHK+", href: "/rent?bhk=3,4", icon: <Bed size={22} /> },
@@ -68,7 +68,7 @@ export default async function Home() {
             <Link href="/" aria-current="page"><HomeIcon size={18} /> {t("rent.tabRent")}</Link>
             <Link href="/rent?deal=sale"><Rupee size={18} /> {t("rent.tabBuy")}</Link>
             <Link href="/rent?deal=stay"><Bed size={18} /> {t("rent.tabStay")}</Link>
-            <Link href="/3d"><Spin360 size={18} /> {t("cat.threeD")}</Link>
+            <Link href="/3d"><Cube size={18} /> {t("cat.threeD")}</Link>
           </nav>
           <form action="/rent" className="hero3-search" role="search">
             <div className="hero3-field">
@@ -101,7 +101,7 @@ export default async function Home() {
           </form>
         </div>
         <p className="hero3-stats">
-          {t(stats.homes === 1 ? "count.home" : "count.homes", { n: stats.homes })} · {t("count.verified", { n: stats.verified })} · {t("count.areas", { n: stats.areas })}
+          {t(stats.homes === 1 ? "count.home" : "count.homes", { n: stats.homes })} · {t(stats.verified === 1 ? "count.verifiedOne" : "count.verified", { n: stats.verified })} · {t("count.areas", { n: stats.areas })}
         </p>
       </div>
     </section>

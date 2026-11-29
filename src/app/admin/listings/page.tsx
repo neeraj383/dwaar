@@ -111,7 +111,7 @@ export default async function AdminListings({ searchParams }: { searchParams: Pr
             </div>
           </div>
           {flags.get(l.id)?.length ? (
-            <p className="small" style={{ margin: 0, color: "var(--warn-ink)" }}>⚑ {flags.get(l.id)!.map((f) => RULE_LABEL[f.rule] ?? f.rule).join(" · ")}</p>
+            <p className="small" style={{ margin: 0, color: "var(--warn-ink)" }}>Flagged: {flags.get(l.id)!.map((f) => RULE_LABEL[f.rule] ?? f.rule).join(" · ")}</p>
           ) : null}
           <div className="row" style={{ gap: 8 }}>
             <Link href={`/admin/listings/${l.id}`} className="btn btn-secondary btn-sm">Review and edit</Link>

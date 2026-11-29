@@ -12,7 +12,7 @@
 .cap-screen { position: fixed; inset: 0; z-index: 60; background: #0f1218; color: #fff; display: flex; flex-direction: column; }
 .cap-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; }
 .cap-sub { font-size: 0.8rem; color: rgba(255,255,255,0.75); }
-.cap-link { background: none; border: 0; color: #fff; font: 600 0.95rem var(--font-body); min-height: 44px; padding: 0 8px; cursor: pointer; }
+.cap-link { background: none; border: 0; color: #fff; font: 600 0.95rem var(--font-body); min-height: 44px; padding: 0 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .cap-link[disabled] { opacity: 0.4; cursor: not-allowed; }
 .cap-view { position: relative; flex: 1; overflow: hidden; background: #000; }
 .cap-view video { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -280,7 +280,7 @@
 .dash-home-main b { color: var(--brand); overflow-wrap: anywhere; }
 .dash-home-stats { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 10px 14px; border-top: 1px solid var(--line); color: var(--ink-2); }
 .dash-tip { margin: 0; padding: 10px 14px; background: var(--brass-tint); color: var(--ink-2); border-top: 1px solid var(--line); }
-@media (max-width: 480px) { .dash-home-link { flex-wrap: wrap; } .dash-home-link .score-badge { margin-left: 84px; } }
+@media (max-width: 480px) { .dash-home-link { flex-wrap: wrap; } .dash-home-main { flex-basis: calc(100% - 84px); } .dash-home-link .score-badge { margin-left: 84px; } }
 
 .score-badge { --c: var(--brand); display: inline-flex; align-items: center; gap: 8px; position: relative; flex: none; }
 .score-badge svg { display: block; }

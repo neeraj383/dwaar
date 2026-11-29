@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Check, Close } from "@/components/Icons";
 import { EXTRA_ROOMS, MODE_TIPS, type CaptureMode, type PlannedRoom, type RoomType } from "@/lib/capture/rooms";
 import { UploadQueue, type QueueSummary } from "@/lib/client/uploadQueue";
 import { askMotionPermission, deviceSummary, watchLocation, type Fix } from "@/lib/client/sensors";
@@ -326,7 +327,7 @@ export function CaptureApp({ listingId, title, initial, simulate, simulatorAllow
               const done = isDone(s);
               return (
                 <li key={s.id} className="home-row" style={{ cursor: "default" }}>
-                  <span className={`room-dot ${done ? "on" : ""}`} aria-hidden="true">{done ? "✓" : ""}</span>
+                  <span className={`room-dot ${done ? "on" : ""}`} aria-hidden="true">{done ? <Check size={14} /> : null}</span>
                   <span className="home-row-main">
                     <b style={{ color: "var(--ink)" }}>{s.name}</b>
                     <span className="muted small">
@@ -340,7 +341,7 @@ export function CaptureApp({ listingId, title, initial, simulate, simulatorAllow
                     <button className="btn btn-ghost btn-sm" onClick={() => setUploadingTo(s)} aria-label={`Upload files for ${s.name}`}>Upload</button>
                   ) : null}
                   {!s.ready && !pending ? (
-                    <button className="btn btn-ghost btn-sm" aria-label={`Remove ${s.name}`} onClick={() => void removeRoom(s.id)}>✕</button>
+                    <button className="btn btn-ghost btn-sm" aria-label={`Remove ${s.name}`} onClick={() => void removeRoom(s.id)}><Close size={16} /></button>
                   ) : null}
                 </li>
               );

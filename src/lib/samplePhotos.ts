@@ -85,3 +85,41 @@ export function samplePhotosFor(l: { id: number; bhk: number; property_type: str
 export function leadPhoto(l: { id: number; bhk: number; property_type: string }, tourCover: string | null): string | null {
   return samplePhotosOn() ? samplePhotosFor(l)[0].sm : tourCover;
 }
+
+// Sample homes' tours off the live site (2026-11-30): their spin and photo rooms were built from generated test
+// pictures (coloured boxes), so each such room shows one sample photo of its kind instead (kitchen, bedroom,
+// bathroom, balcony, else a living room), the same every time for the same home. Video rooms and rooms with a
+// finished 3D model are real footage and stay as they are. The viewer labels the swapped rooms "Sample photos, not
+// this home"; on the live site nothing changes.
+type Frame = { seq: number; yaw: number | null; lg: string; sm: string | null; w: number | null; h: number | null };
+type Scene = { id: number; type: string; mode: "spin" | "photos" | "video"; frames: Frame[]; three: { status: string } | null };
+type Tour<S extends Scene> = { cover: { sceneId: number; seq: number; lg: string; sm: string | null } | null; scenes: S[]; bytesSm?: number };
+
+export function roomKind(type: string): SampleKind {
+  if (type === "kitchen" || type === "bedroom" || type === "bathroom" || type === "balcony") return type;
+  return type === "terrace" ? "balcony" : "living";
+}
+
+export function withSampleRooms<S extends Scene, T extends Tour<S>>(tour: T, homeId: number): { tour: T; sampleScenes: number[] } {
+  const used = new Map<SampleKind, number>();
+  const sampleScenes: number[] = [];
+  const scenes = tour.scenes.map((s) => {
+    if (s.mode === "video" || s.three?.status === "ready") return s;
+    const kind = roomKind(s.type);
+    const n = used.get(kind) ?? 0;
+    used.set(kind, n + 1);
+    const list = byKind(kind);
+    const p = list[(Math.imul(homeId * 31 + n * 7 + kind.length * 101, 2654435761) >>> 0) % list.length];
+    sampleScenes.push(s.id);
+    return { ...s, mode: "photos" as const, frames: [{ seq: 0, yaw: null, lg: p.lg, sm: p.sm, w: 1280, h: 960 }] };
+  });
+  const coverScene = tour.cover ? scenes.find((s) => s.id === tour.cover!.sceneId) : undefined;
+  const cover = tour.cover && coverScene && sampleScenes.includes(coverScene.id)
+    ? { sceneId: coverScene.id, seq: 0, lg: coverScene.frames[0].lg, sm: coverScene.frames[0].sm }
+    : tour.cover;
+  // The "Open the tour (x MB)" size: the kept rooms' share of the old total, plus about 26 KB per sample photo.
+  const allFrames = tour.scenes.reduce((n, s) => n + s.frames.length, 0) || 1;
+  const kept = tour.scenes.filter((s) => !sampleScenes.includes(s.id)).reduce((n, s) => n + s.frames.length, 0);
+  const bytesSm = tour.bytesSm === undefined ? undefined : Math.round((tour.bytesSm * kept) / allFrames) + 26_000 * sampleScenes.length;
+  return { tour: { ...tour, scenes, cover, ...(bytesSm === undefined ? {} : { bytesSm }) }, sampleScenes };
+}

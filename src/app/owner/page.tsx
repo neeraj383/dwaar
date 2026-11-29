@@ -4,7 +4,7 @@ import { LISTING_STATUS, bhkLabel } from "@/lib/listing";
 import { rupees } from "@/lib/money";
 import { ownerListings } from "@/lib/queries";
 import { daysAgo } from "@/lib/time";
-import { Camera, Chat, ShieldCheck } from "@/components/Icons";
+import { ArrowRight, Camera, Chat, ShieldCheck, User } from "@/components/Icons";
 import { inbox } from "@/lib/chat";
 import { ownerVisits } from "@/lib/visits";
 import { hostStays } from "@/lib/stays";
@@ -126,9 +126,10 @@ export default async function OwnerHome() {
       {stayStrip}
 
       {/* Part 31: optional lister questions (private). */}
-      <Link href="/about-you?as=lister&next=%2Fowner" className="card card-pad about-strip">
-        <b>About you as a lister</b>
-        <span className="small muted" style={{ display: "block" }}>{listerAnswers ? `${listerAnswers} answers · private to you` : "6 optional questions so we can help you let or sell faster"}</span>
+      <Link href="/about-you?as=lister&next=%2Fowner" className="card link-row about-strip">
+        <span className="icon-badge"><User size={20} /></span>
+        <span className="link-row-main"><b>About you as a lister</b><span className="small muted">{listerAnswers ? `${listerAnswers} answers · private to you` : "6 optional questions so we can help you let or sell faster"}</span></span>
+        <ArrowRight size={18} className="link-row-go" />
       </Link>
 
       <div className="card card-pad row" style={{ justifyContent: "space-between", gap: 16 }}>

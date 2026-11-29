@@ -32,7 +32,9 @@ function stored(): Choice {
   }
 }
 
-export function ThemeToggle({ id = "theme" }: { id?: string }) {
+type ThemeLabels = { look: string; auto: string; light: string; dark: string };
+const THEME_EN: ThemeLabels = { look: "Look", auto: "Same as device", light: "Light", dark: "Dark" };
+export function ThemeToggle({ id = "theme", labels: L = THEME_EN }: { id?: string; labels?: ThemeLabels }) {
   const [choice, setChoice] = useState<Choice>("auto");
   useEffect(() => {
     setChoice(stored());
@@ -44,16 +46,16 @@ export function ThemeToggle({ id = "theme" }: { id?: string }) {
   }, []);
   return (
     <label className="theme-toggle" htmlFor={id}>
-      <span>Look</span>
+      <span>{L.look}</span>
       <select id={id} className="select" value={choice} onChange={(e) => {
         const v = e.target.value as Choice;
         setChoice(v);
         try { localStorage.setItem(THEME_KEY, v); } catch { /* private window: applies for this page only */ }
         apply(v);
       }}>
-        <option value="auto">Same as device</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
+        <option value="auto">{L.auto}</option>
+        <option value="light">{L.light}</option>
+        <option value="dark">{L.dark}</option>
       </select>
     </label>
   );

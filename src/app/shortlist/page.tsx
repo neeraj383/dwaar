@@ -21,7 +21,7 @@ export default async function ShortlistPage() {
       ) : (
         <div className="card empty">
           <h3>Nothing saved yet</h3>
-          <p className="muted">Tap the ♡ on any home to keep it here. Compare your favourites side by side.</p>
+          <p className="muted">Tap the heart on any home to keep it here. Compare your favourites side by side.</p>
           <Link href="/rent" className="btn btn-primary">Find homes</Link>
         </div>
       )}

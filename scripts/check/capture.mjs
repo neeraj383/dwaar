@@ -138,7 +138,7 @@ export default async function capture(ctx) {
   r = await call("", "GET", tour.scenes[0].frames[0].lg);
   ok(r.status === 200 && (r.headers.get("cache-control") ?? "").includes("immutable"), "published images are public and cached");
   const pg = (await ctx.page("", `/listing/${L2}`)).html;
-  ok(/Verified tour · captured in-app/.test(pg), "public page: 'Verified tour · captured in-app …'");
+  ok(/Verified tour · filmed in the app/.test(pg), "public page: 'Verified tour · filmed in the app …'");
   ok(/tour-assets/.test(pg.match(/<meta property="og:image" content="([^"]+)"/)?.[1] ?? ""), "WhatsApp preview image is the tour cover");
   ok(!pg.includes(String(l.lat)), "the exact pin is still not in the page");
   r = await call(rohan.cookie, "POST", `/api/owner/listings/${L2}/tour/reshoot`, { sceneId: scenes[0].id });

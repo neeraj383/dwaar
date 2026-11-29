@@ -5,6 +5,7 @@ import { BHK_CHOICES, ESSENTIALS, FACINGS, RADII, SORTS, STAY_UNIT_CHOICES, WITH
 import { HUBS } from "@/lib/commute";
 import { CITIES } from "@/lib/places";
 import { STAY_TAGS } from "@/lib/listing";
+import { Close } from "@/components/Icons";
 
 // msgs (Part 33): the sheet's words in the visitor's language, from the server (no dictionary in the browser).
 type Props = { filters: Filters; suggestions: string[]; view: "list" | "map"; hasPlace: boolean; msgs?: Record<string, string> };
@@ -38,7 +39,7 @@ export function SearchControls({ filters, suggestions, view, hasPlace, msgs = {}
       <form className="searchbar" role="search" onSubmit={(e) => { e.preventDefault(); go({ q, locality: "", sort: q && filters.sort === "recommended" ? "recommended" : filters.sort }); }}>
         <label className="sr-only" htmlFor="q">{m("flt.searchAria", "Search a locality or landmark")}</label>
         <input id="q" className="input" list="places" value={q} onChange={(e) => setQ(e.target.value)}
-          placeholder={m("flt.placeholder", "Locality, landmark, or “2bhk near Manyata under 40k”")} autoComplete="off" style={{ border: 0, minHeight: 48 }} />
+          placeholder={m("flt.placeholder", "Area, landmark or “2bhk”")} autoComplete="off" style={{ border: 0, minHeight: 48 }} />
         <datalist id="places">{suggestions.map((s) => <option key={s} value={s} />)}</datalist>
         <button className="btn btn-primary" type="submit">{m("flt.search", "Search")}</button>
       </form>
@@ -61,7 +62,7 @@ export function SearchControls({ filters, suggestions, view, hasPlace, msgs = {}
         <form method="dialog" className="stack" onSubmit={(e) => { e.preventDefault(); setOpen(false); go(draft); }}>
           <div className="row" style={{ justifyContent: "space-between" }}>
             <h2 style={{ margin: 0, fontSize: "1.2rem" }}>{m("flt.filters", "Filters")}</h2>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)} aria-label={m("flt.close", "Close filters")}>✕</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)} aria-label={m("flt.close", "Close filters")}><Close size={18} /></button>
           </div>
 
           <fieldset className="fs">

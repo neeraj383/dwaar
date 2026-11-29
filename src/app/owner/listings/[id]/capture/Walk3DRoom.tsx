@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Check, Close, Sparkle } from "@/components/Icons";
 import { ROOM_PROMPTS, type RoomType } from "@/lib/capture/rooms";
 import { CameraError, cameraSettings, checkFrame, holdColours, inspectVideoFile, openCamera, recorderMime, simulatorStream, stopStream, walkBitrate, type SimControls } from "@/lib/client/camera";
 import { keepAwake, speak, watchCoachSensors } from "@/lib/client/sensors";
@@ -320,7 +321,7 @@ export function Walk3DRoom({ room, passesDone, simulate, voice, onShot, onClose 
   return (
     <div className="cap-screen w3" role="dialog" aria-label={`3D walkthrough of ${room.name}`}>
       <div className="cap-top">
-        <button className="cap-link" onClick={() => onClose(false)}>✕ Close</button>
+        <button className="cap-link" onClick={() => onClose(false)}><Close size={16} /> Close</button>
         <div style={{ textAlign: "center" }}>
           <b>{room.name}</b>
           <div className="cap-sub">{guide.step} · {guide.title}</div>
@@ -346,11 +347,11 @@ export function Walk3DRoom({ room, passesDone, simulate, voice, onShot, onClose 
           <div className="w3-panel w3-in">
             <h2>Shoot it like this</h2>
             <ul className="w3-rules">
-              <li><span className={`w3-tick ${cam ? (cam.ok ? "ok" : "bad") : ""}`}>{cam ? (cam.ok ? "✓" : "!") : "…"}</span>
+              <li><span className={`w3-tick ${cam ? (cam.ok ? "ok" : "bad") : ""}`}>{cam ? (cam.ok ? <Check size={14} /> : "!") : "…"}</span>
                 <span><b>Camera: {cam?.label ?? "starting…"}</b>{cam?.issue ? <em> {cam.issue}</em> : <em> We ask your camera for 1080p at 30 fps. Don&apos;t zoom in.</em>}</span></li>
               <li><span className="w3-tick ok">↕</span><span><b>Phone upright</b><em> Portrait, the whole time. Never turn it sideways.</em></span></li>
               <li><span className="w3-tick ok">2×</span><span><b>Two slow walks per room</b><em> First at your waist, then at your chest, along the walls.</em></span></li>
-              <li><span className="w3-tick ok">☀</span><span><b>{prompts[0]}</b><em> Ask family to step out. Avoid mirrors.</em></span></li>
+              <li><span className="w3-tick ok"><Sparkle size={14} /></span><span><b>{prompts[0]}</b><em> Ask family to step out. Avoid mirrors.</em></span></li>
             </ul>
             <button className="btn btn-primary btn-block" disabled={!cam} onClick={() => setStage("pose")}>Next: {PASSES[pass].title.toLowerCase()}</button>
             {galleryPick}
@@ -398,7 +399,7 @@ export function Walk3DRoom({ room, passesDone, simulate, voice, onShot, onClose 
         {stage === "review" && take ? (
           <div className="w3-panel w3-in w3-review">
             <div className={`w3-verdict ${take.verdict.good ? "good" : "retake"}`}>
-              <span className="w3-verdict-icon" aria-hidden="true">{take.verdict.good ? "✓" : "↺"}</span>
+              <span className="w3-verdict-icon" aria-hidden="true">{take.verdict.good ? <Check size={22} /> : "↺"}</span>
               <div>
                 <h2>{take.verdict.good ? "Good shot" : "Let's retake this one"}</h2>
                 <p>{guide.title} · score {take.verdict.score}/100{take.gallery ? " · from your gallery (no Verified badge)" : ""}</p>
@@ -408,7 +409,7 @@ export function Walk3DRoom({ room, passesDone, simulate, voice, onShot, onClose 
             <ul className="w3-checks">
               {take.verdict.checks.map((c) => (
                 <li key={c.key} className={c.ok ? "ok" : "bad"}>
-                  <span aria-hidden="true">{c.ok ? "✓" : "✗"}</span>
+                  <span aria-hidden="true">{c.ok ? <Check size={16} /> : <Close size={16} />}</span>
                   <span><b>{c.label}</b>{c.fix ? <em>{c.fix}</em> : null}</span>
                 </li>
               ))}

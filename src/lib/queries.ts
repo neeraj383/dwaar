@@ -77,7 +77,7 @@ export function popularAreas(limit = 8): { slug: string; name: string; homes: nu
     .prepare(
       `SELECT loc.slug, loc.name, COUNT(*) AS homes, MIN(l.rent + l.maintenance) AS "from"
        FROM listings l JOIN localities loc ON loc.id = l.locality_id
-       WHERE l.status = 'live' AND l.under_review = 0
+       WHERE l.status = 'live' AND l.under_review = 0 AND l.deal = 'rent'
        GROUP BY loc.id ORDER BY homes DESC, loc.name LIMIT ?`,
     )
     .all(limit) as { slug: string; name: string; homes: number; from: number }[]).map((r) => ({ ...r }));

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Check, Close } from "@/components/Icons";
 import { ISSUE_TIPS, type Quality } from "@/lib/capture/quality";
 import { MODE_TIPS, ROOM_PROMPTS, type CaptureMode, type RoomType } from "@/lib/capture/rooms";
 import { MIN_SPIN_FRAMES, SEGMENTS, spinDecision, type HeadingSample } from "@/lib/capture/spin";
@@ -384,13 +385,13 @@ export function CameraRoom({ room, mode, alreadyTaken, simulate, voice, onShot, 
   return (
     <div className="cap-screen" role="dialog" aria-label={`Shooting ${room.name}`}>
       <div className="cap-top">
-        <button className="cap-link" onClick={() => onClose(false)}>✕ Close</button>
+        <button className="cap-link" onClick={() => onClose(false)}><Close size={16} /> Close</button>
         <div style={{ textAlign: "center" }}>
           <b>{room.name}</b>
           <div className="cap-sub">{mode === "spin" ? `${filled.size} of ${SEGMENTS} directions` : `${taken} ${mode === "video" ? "video" : "photo"}${taken === 1 ? "" : "s"}`}</div>
         </div>
         <button className="cap-link" onClick={() => onClose(true)} disabled={!canFinish} aria-disabled={!canFinish}>
-          Done ✓
+          Done <Check size={16} />
         </button>
       </div>
 

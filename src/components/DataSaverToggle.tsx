@@ -13,7 +13,7 @@ export function dataSaverOn(): boolean {
 }
 
 // "Data saver": tours open as a cover photo first and load small pictures, to save mobile data.
-export function DataSaverToggle() {
+export function DataSaverToggle({ label = "Data saver: open tours as a photo first and load smaller pictures" }: { label?: string }) {
   const [on, setOn] = useState(false);
   useEffect(() => setOn(dataSaverOn()), []);
   return (
@@ -22,7 +22,7 @@ export function DataSaverToggle() {
         setOn(e.target.checked);
         try { localStorage.setItem(DATA_SAVER_KEY, e.target.checked ? "1" : "0"); } catch {}
       }} />
-      <span>Data saver: open tours as a photo first and load smaller pictures</span>
+      <span>{label}</span>
     </label>
   );
 }

@@ -19,7 +19,7 @@ export function CoachMeter({ state, dark = false }: { state: CoachState; dark?: 
       </svg>
       <div className="coach-text">
         <b>{PACE_LABEL[state.pace]}</b>
-        {state.upright !== "unknown" ? <span className={state.upright === "upright" ? "ok" : "warn"}>{state.upright === "upright" ? "✓ " : "⚠ "}{UPRIGHT_LABEL[state.upright]}</span> : null}
+        {state.upright !== "unknown" ? <span className={state.upright === "upright" ? "ok" : "warn"}>{state.upright === "upright" ? "" : "! "}{UPRIGHT_LABEL[state.upright]}</span> : null}
         {state.tip ? <span className="coach-tip">{state.tip}</span> : null}
       </div>
     </div>

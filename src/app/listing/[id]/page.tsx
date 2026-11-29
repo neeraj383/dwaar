@@ -3,14 +3,15 @@ import { LivingHere } from "./LivingHere";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { HomeArt } from "@/components/HomeArt";
-import { Area, Bed, Calendar, Lock, Pin, ShieldCheck, Sofa, Spin360 } from "@/components/Icons";
+import { Area, Bed, Calendar, Lock, Pin, ShieldCheck, Sofa, Spin360, Star } from "@/components/Icons";
 import { PhotoMosaic, type MosaicPhoto } from "@/components/PhotoMosaic";
-import { samplePhotosFor, samplePhotosOn } from "@/lib/samplePhotos";
+import { samplePhotosFor, samplePhotosOn, withSampleRooms } from "@/lib/samplePhotos";
 import { ScamBanner } from "@/components/ScamBanner";
 import { AMENITIES, FURNISHING, PROPERTY_TYPES, TENANT_PREFS, bhkLabel, floorLabel, parseJsonList } from "@/lib/listing";
 import { depositMonths, moveInCost, monthlyTotal, rupees, rupeesShort } from "@/lib/money";
 import { publicListing } from "@/lib/queries";
-import { availableLabel, dateIN, daysAgo } from "@/lib/time";
+import { agoText, availableLabel, availableText, dateText, daysAgo } from "@/lib/time";
+import { LOCALES, type MessageKey, type T } from "@/lib/i18n";
 import { db } from "@/lib/db";
 import type { FloorPlan } from "@/lib/floorPlan";
 import { publishedTour } from "@/lib/tours";
@@ -28,6 +29,7 @@ import { addressForRenter, visitForPair } from "@/lib/visits";
 import { listingScoreFor } from "@/lib/listingScoreData";
 import { StayBox } from "./StayBox";
 import { getT } from "@/lib/i18n/server";
+import { AmenityList, PrefList } from "@/components/Amenities";
 import { subset } from "@/lib/i18n";
 import { STAY_TAGS } from "@/lib/listing";
 import { PER, leadStayPrice, offeredUnits } from "@/lib/stays/display";
@@ -36,18 +38,18 @@ import { todayIN } from "@/lib/time";
 export const dynamic = "force-dynamic";
 
 // "Verified tour · captured in-app 3 days ago (21 Nov 2026)", or a plain note when the tour isn't verified.
-function TourBadge({ verified, capturedAt, rooms }: { verified: boolean; capturedAt: string | null; rooms: number }) {
+function TourBadge({ verified, capturedAt, rooms, t, html }: { verified: boolean; capturedAt: string | null; rooms: number; t: T; html: string }) {
   return verified ? (
     <div className="row" style={{ justifyContent: "space-between" }}>
       <span className="chip chip-verified" style={{ fontSize: "0.88rem", padding: "6px 12px" }}>
-        <ShieldCheck size={16} /> Verified tour · captured in-app {daysAgo(capturedAt)}
+        <ShieldCheck size={16} /> {t("ld.tourVerified", { when: agoText(t, capturedAt) })}
       </span>
-      <span className="small muted">Shot at this home on {dateIN(capturedAt)} · {rooms} rooms</span>
+      <span className="small muted">{t("ld.tourShot", { date: dateText(html, capturedAt), n: rooms })}</span>
     </div>
   ) : (
     <div className="row" style={{ justifyContent: "space-between" }}>
-      <span className="chip">Tour by the owner · not verified</span>
-      <span className="small muted">{rooms} rooms</span>
+      <span className="chip">{t("ld.tourOwner")}</span>
+      <span className="small muted">{t("ld.rooms", { n: rooms })}</span>
     </div>
   );
 }
@@ -99,7 +101,10 @@ export default async function ListingPage({ params, searchParams }: Props) {
       </div>
     );
   }
-  const tour = publishedTour(l.id);
+  // Off the live site, sample homes' test-picture rooms show labelled sample photos instead (lib/samplePhotos.ts).
+  const tour0 = publishedTour(l.id);
+  const shown = tour0 && samplePhotosOn() ? withSampleRooms(tour0, l.id) : { tour: tour0, sampleScenes: [] as number[] };
+  const tour = shown.tour;
   const planRow = db().prepare("SELECT data_json FROM floor_plans WHERE listing_id = ?").get(l.id) as { data_json: string } | undefined;
   const plan: FloorPlan | null = planRow ? JSON.parse(planRow.data_json) : null;
   const isOwner = user?.id === l.owner_id;
@@ -109,6 +114,9 @@ export default async function ListingPage({ params, searchParams }: Props) {
   const activeVisit = visit && (visit.status === "requested" || visit.status === "confirmed") ? { label: visit.slot_label, status: visit.status, awaiting: visit.awaiting } : null;
   const whatsappOn = user ? !!(db().prepare("SELECT whatsapp_opt_in FROM users WHERE id = ?").get(user.id) as { whatsapp_opt_in: number }).whatsapp_opt_in : false;
 
+  const html = LOCALES[locale].html;
+  const ptype = locale === "en" ? PROPERTY_TYPES[l.property_type].toLowerCase() : t(`ptype.${l.property_type}` as MessageKey);
+  const furn = t(`furn.${l.furnishing}` as MessageKey);
   const prefs = parseJsonList(l.tenant_prefs) as (keyof typeof TENANT_PREFS)[];
   const amenities = parseJsonList(l.amenities) as (keyof typeof AMENITIES)[];
   // Grade A on the listing score (Part 13): complete, fairly priced, toured and answered quickly.
@@ -158,24 +166,25 @@ export default async function ListingPage({ params, searchParams }: Props) {
 
       {/* Part 21 (like Airbnb): the title first, then the photos, then two columns with the booking card. */}
       <header className="ld-head">
-        {topListing ? <span className="chip top-listing" title="Complete details, a fair price, a tour and quick replies">★ Top listing</span> : null}
+        {topListing ? <span className="chip top-listing" title="Complete details, a fair price, a tour and quick replies"><Star size={14} /> {t("ld.topListing")}</span> : null}
         <h1>{l.title}</h1>
         <p className="ld-sub">
           <span className="row" style={{ gap: 4 }}><Pin size={16} /> {l.locality_name}, {l.city}</span>
-          {l.verified_tour ? <span className="ld-verified"><ShieldCheck size={15} /> Verified tour</span> : null}
+          {l.verified_tour ? <span className="ld-verified"><ShieldCheck size={15} /> {t("ld.verifiedTour")}</span> : null}
         </p>
       </header>
 
       {photos.length ? (
-        <PhotoMosaic title={l.title} photos={photos} sample={samplesShown} morph={`home-${l.id}`} />
+        <PhotoMosaic title={l.title} photos={photos} sample={samplesShown} morph={`home-${l.id}`}
+          labels={{ sample: t("ph.sample"), showAll: t("ph.showAll"), count: t("ph.count", { n: photos.length }), close: t("ph.close") }} />
       ) : tour ? null : (
         <div className="card" style={{ overflow: "hidden" }}>
           <div className="listing-art" style={{ aspectRatio: "16 / 9" }}>
             <HomeArt seed={l.id} bhk={l.bhk} type={l.property_type} />
           </div>
           <div className="card-pad row" style={{ justifyContent: "space-between" }}>
-            <span className="row small muted"><Spin360 /> The owner hasn&apos;t shot a tour yet.</span>
-            <span className="chip">No tour yet</span>
+            <span className="row small muted"><Spin360 /> {t("ld.noTour")}</span>
+            <span className="chip">{t("ld.noTourChip")}</span>
           </div>
         </div>
       )}
@@ -183,10 +192,10 @@ export default async function ListingPage({ params, searchParams }: Props) {
       <div className="detail-grid ld-grid">
         <div className="stack">
           <section className="ld-highlights" aria-label="At a glance">
-            <span><Bed size={22} /> <b>{bhkLabel(l.bhk)}</b> {PROPERTY_TYPES[l.property_type].toLowerCase()}</span>
-            <span><Sofa size={22} /> <b>{FURNISHING[l.furnishing]}</b></span>
-            {l.area_sqft ? <span><Area size={22} /> <b>{l.area_sqft.toLocaleString("en-IN")}</b> sq ft</span> : null}
-            <span><Calendar size={22} /> <b>{availableLabel(l.available_from)}</b></span>
+            <span><Bed size={22} /> <b>{bhkLabel(l.bhk)}</b> {ptype}</span>
+            <span><Sofa size={22} /> <b>{furn}</b></span>
+            {l.area_sqft ? <span><Area size={22} /> <b>{l.area_sqft.toLocaleString("en-IN")}</b> {t("unit.sqft")}</span> : null}
+            <span><Calendar size={22} /> <b>{availableText(t, html, l.available_from)}</b></span>
           </section>
 
           <div className="ld-section">
@@ -196,23 +205,23 @@ export default async function ListingPage({ params, searchParams }: Props) {
           {tour ? (
             <section className="ld-section stack" aria-labelledby="tour-h">
               <h2 id="tour-h">{t("ld.walk")}</h2>
-              <TourBadge verified={!!l.verified_tour} capturedAt={l.tour_captured_at} rooms={tour.scenes.length} />
-              <ListingTour listingId={l.id} tour={JSON.parse(JSON.stringify(tour))} plan={plan} />
+              <TourBadge verified={!!l.verified_tour} capturedAt={l.tour_captured_at} rooms={tour.scenes.length} t={t} html={html} />
+              <ListingTour listingId={l.id} tour={JSON.parse(JSON.stringify(tour))} plan={plan} sampleScenes={shown.sampleScenes} labels={{ look: t("tv.look"), stopLook: t("tv.stopLook"), drag: t("tv.drag"), sample: t("ph.sample") }} />
             </section>
           ) : null}
 
           <div className="ld-section">
             <h2 style={{ fontSize: "1.15rem" }}>{t("ld.keyFacts")}</h2>
             <dl className="kv">
-              <div><dt>Type</dt><dd>{bhkLabel(l.bhk)} {PROPERTY_TYPES[l.property_type].toLowerCase()}</dd></div>
-              <div><dt>Furnishing</dt><dd>{FURNISHING[l.furnishing]}</dd></div>
-              {l.area_sqft ? <div><dt>Area</dt><dd>{l.area_sqft.toLocaleString("en-IN")} sq ft</dd></div> : null}
-              <div><dt>Bathrooms</dt><dd>{l.bathrooms}</dd></div>
-              {l.floor !== null ? <div><dt>Floor</dt><dd>{floorLabel(l.floor, l.total_floors)}</dd></div> : null}
-              <div><dt>Move in</dt><dd>{availableLabel(l.available_from)}</dd></div>
-              <div><dt>Pets</dt><dd>{l.pets_allowed ? "Allowed" : "Not allowed"}</dd></div>
-              <div><dt>Listed</dt><dd>{dateIN(l.published_at)}</dd></div>
-              {l.last_confirmed_at ? <div><dt>Owner confirmed</dt><dd>Available, {daysAgo(l.last_confirmed_at)}</dd></div> : null}
+              <div><dt>{t("kf.type")}</dt><dd>{bhkLabel(l.bhk)} {ptype}</dd></div>
+              <div><dt>{t("kf.furnishing")}</dt><dd>{furn}</dd></div>
+              {l.area_sqft ? <div><dt>{t("kf.area")}</dt><dd>{l.area_sqft.toLocaleString("en-IN")} {t("unit.sqft")}</dd></div> : null}
+              <div><dt>{t("kf.bathrooms")}</dt><dd>{l.bathrooms}</dd></div>
+              {l.floor !== null ? <div><dt>{t("kf.floor")}</dt><dd>{locale === "en" ? floorLabel(l.floor, l.total_floors) : `${l.floor}${l.total_floors ? ` / ${l.total_floors}` : ""}`}</dd></div> : null}
+              <div><dt>{t("kf.moveIn")}</dt><dd>{availableText(t, html, l.available_from)}</dd></div>
+              <div><dt>{t("kf.pets")}</dt><dd>{l.pets_allowed ? t("kf.allowed") : t("kf.notAllowed")}</dd></div>
+              <div><dt>{t("kf.listed")}</dt><dd>{dateText(html, l.published_at)}</dd></div>
+              {l.last_confirmed_at ? <div><dt>{t("kf.confirmed")}</dt><dd>{t("kf.confirmedVal", { when: agoText(t, l.last_confirmed_at) })}</dd></div> : null}
             </dl>
           </div>
 
@@ -221,16 +230,12 @@ export default async function ListingPage({ params, searchParams }: Props) {
           <div className="ld-section">
             {l.deal === "sale" || l.deal === "stay" ? null : (<>
             <h2 style={{ fontSize: "1.15rem" }}>{t("ld.prefers")}</h2>
-            <div className="row">
-              {prefs.map((p) => <span key={p} className="chip chip-brand">{TENANT_PREFS[p]}</span>)}
-            </div>
+            <PrefList items={prefs} t={t} />
             </>)}
             {amenities.length ? (
               <>
                 <h2 style={{ fontSize: "1.15rem", marginTop: 20 }}>{t("ld.amenities")}</h2>
-                <div className="row">
-                  {amenities.map((a) => <span key={a} className="chip">{AMENITIES[a] ?? a}</span>)}
-                </div>
+                <AmenityList items={amenities} t={t} />
               </>
             ) : null}
           </div>
@@ -277,7 +282,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
               <div><dt>{t("ld.rentLabel")}</dt><dd>{rupees(l.rent)}</dd></div>
               <div><dt>{t("ld.maintenance")}</dt><dd>{l.maintenance ? rupees(l.maintenance) : t("ld.included")}</dd></div>
               <div className="bill-total"><dt>{t("ld.payMonthly")}</dt><dd>{rupees(monthlyTotal(l.rent, l.maintenance))}</dd></div>
-              <div><dt>{t("ld.deposit")} <small className="muted">({depositMonths(l.rent, l.deposit)})</small></dt><dd>{rupees(l.deposit)}</dd></div>
+              <div><dt>{t("ld.deposit")} <small className="muted">({locale === "en" ? depositMonths(l.rent, l.deposit) : l.rent ? t(Math.round((l.deposit / l.rent) * 2) / 2 === 1 ? "dep.month" : "dep.months", { n: Math.round((l.deposit / l.rent) * 2) / 2 }) : ""})</small></dt><dd>{rupees(l.deposit)}</dd></div>
               <div className="bill-total"><dt>{t("ld.cashMoveIn")}</dt><dd>{rupeesShort(moveInCost(l.rent, l.maintenance, l.deposit))}</dd></div>
             </dl>
             </>)}
@@ -293,10 +298,10 @@ export default async function ListingPage({ params, searchParams }: Props) {
                 activeVisit={stayOnly ? null : activeVisit}
                 visits={!stayOnly}
                 labels={{ book: stayOnly ? "" : t("ld.bookVisit"), message: t("ld.message"), openChat: t("ld.openChat"), private: t("ld.phonePrivate") }}
-                msgs={locale === "en" ? undefined : subset(locale, ["vis."])}
+                msgs={locale === "en" ? undefined : subset(locale, ["vis.", "q.", "pref."])}
               />
             )}
-            <SaveButton listingId={l.id} saved={user ? savedIds(user.id).has(l.id) : null} variant="full" />
+            <SaveButton listingId={l.id} saved={user ? savedIds(user.id).has(l.id) : null} variant="full" labels={{ add: t("save.add"), added: t("save.added"), short: t("save.short") }} />
             <a
               className="btn btn-whatsapp btn-block"
               href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
@@ -310,7 +315,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
           <ScamBanner />
           {isOwner ? null : (
             <div className="small" style={{ margin: 0, textAlign: "center" }}>
-              <ReportButton kind="home" listingId={l.id} loggedIn={!!user} reasons={HOME_REASONS} />
+              <ReportButton kind="home" listingId={l.id} loggedIn={!!user} reasons={HOME_REASONS} label={t("rep.home")} />
             </div>
           )}
         </aside>
@@ -319,7 +324,8 @@ export default async function ListingPage({ params, searchParams }: Props) {
         <MobileBookBar
           listingId={l.id}
           monthly={stayOnly && lead ? rupees(lead.rate) : l.deal === "sale" && l.sale_price ? rupeesShort(l.sale_price) : rupees(monthlyTotal(l.rent, l.maintenance))}
-          unit={stayOnly && lead ? PER[lead.unit] : l.deal === "sale" ? "asking price" : undefined}
+          unit={stayOnly && lead ? t(`per.${lead.unit}`) : l.deal === "sale" ? t("bar.asking") : undefined}
+          labels={{ allIn: t("bar.allIn"), aria: t("bar.aria"), book: t("ld.bookVisit"), stay: t("ld.bookStay"), confirmed: t("bar.confirmed"), requested: t("bar.requested"), message: t("ld.message") }}
           stay={stayOnly}
           loggedIn={!!user}
           conversationId={user ? conversationFor(l.id, user.id) : null}

@@ -129,7 +129,7 @@ export function ContactOwner({ listingId, loggedIn, needsName, whatsappOn, conve
           </div>
           <fieldset className="fs">
             <legend>{m("vis.when", "When?")}</legend>
-            <SlotPicker listingId={listingId} value={slot} onChange={setSlot} onNoSlots={() => setNoSlots(true)} />
+            <SlotPicker listingId={listingId} value={slot} onChange={setSlot} onNoSlots={() => setNoSlots(true)} loadingLabel={m("vis.loading", "Loading open times…")} />
             {noSlots && !conversationId ? (
               <button type="button" className="btn btn-secondary" onClick={() => { book.current?.close(); setError(""); ask.current?.showModal(); }}>
                 {m("vis.instead", "Message the owner instead")}
@@ -147,7 +147,7 @@ export function ContactOwner({ listingId, loggedIn, needsName, whatsappOn, conve
           <fieldset className="fs">
             <legend>{m("vis.who", "Who is moving in?")} <small className="muted">{m("vis.optional", "(optional)")}</small></legend>
             <div className="choices">
-              {Object.entries(TENANT_PREFS).map(([k, v]) => <button key={k} type="button" className="choice" aria-pressed={mover === k} onClick={() => setMover(mover === k ? null : k)}>{v}</button>)}
+              {Object.entries(TENANT_PREFS).map(([k, v]) => <button key={k} type="button" className="choice" aria-pressed={mover === k} onClick={() => setMover(mover === k ? null : k)}>{m(`pref.${k}`, v)}</button>)}
             </div>
           </fieldset>
           <label className="field">
@@ -174,7 +174,7 @@ export function ContactOwner({ listingId, loggedIn, needsName, whatsappOn, conve
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => ask.current?.close()}>{m("vis.close", "Close")}</button>
           </div>
           <div className="choices">
-            {QUICK_QUESTIONS.map((q) => <button key={q} type="button" className="choice" aria-pressed={message === q} onClick={() => setMessage(q)}>{q}</button>)}
+            {QUICK_QUESTIONS.map((q0, i) => { const q = m(`q.${i}`, q0); return <button key={q0} type="button" className="choice" aria-pressed={message === q} onClick={() => setMessage(q)}>{q}</button>; })}
           </div>
           <label className="field">
             <span>{m("vis.yourMsg", "Your message")}</span>

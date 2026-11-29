@@ -102,7 +102,7 @@ export function PlanDay({ homes, days, initial, needsName }: { homes: Home[]; da
                     <span className="plan-time">{p.label}</span>
                     <span><b>{p.title}</b> <span className="small muted">· {p.locality}</span></span>
                     {r ? (r.ok
-                      ? <Link href={`/inbox/${r.conversationId}`} className="small">Request sent ✓ (chat)</Link>
+                      ? <Link href={`/inbox/${r.conversationId}`} className="small">Request sent (open chat)</Link>
                       : <span className="small" style={{ color: "var(--danger)" }}>{r.error}</span>) : null}
                   </li>
                 );

@@ -38,7 +38,7 @@ export default async function personal(ctx) {
   const bachelorsOnly = ctx.cloneListing(1, { title: "Pick check: bachelors only", pets_allowed: 1, tenant_prefs: '["bachelor_men"]', deal: "rent", stays: 0 });
   p = await page(asha.cookie, "/me");
   const sec = p.html.split('id="me-picks"')[1]?.split("</section>")[0] ?? "";
-  ok(/Picks for you/.test(p.html) && sec.includes("✓"), "My renting shows Picks for you, each with why");
+  ok(/Picks for you/.test(p.html) && sec.includes("lc-why"), "My renting shows Picks for you, each with why");
   const picked = [...new Set([...sec.matchAll(/href="\/listing\/(\d+)/g)].map((m) => Number(m[1])))]; // each card links twice
   ok(picked.length > 0 && picked.length <= 4, `up to 4 picks (${picked.length})`);
   ok(!picked.includes(noPets) && !picked.includes(bachelorsOnly), "homes that don't take pets, or only take bachelors, are never picked for a family with a pet");

@@ -1,13 +1,14 @@
 import { Warning } from "./Icons";
+import { getT } from "@/lib/i18n/server";
 
-// The safety reminder shown on listing pages and in chats.
-export function ScamBanner() {
+// The safety reminder shown on listing pages and in chats, in the visitor's language.
+export async function ScamBanner() {
+  const { t } = await getT();
   return (
     <div className="banner banner-warn" role="note">
       <Warning size={22} />
       <div>
-        <b>Never pay a token amount before you visit.</b> Genuine owners on this app will meet you at
-        the home first. If anyone asks for money upfront, please report the listing.
+        <b>{t("scam.title")}</b> {t("scam.body")}
       </div>
     </div>
   );

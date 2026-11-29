@@ -9,7 +9,7 @@ import { rupees } from "@/lib/money";
 import { bhkLabel } from "@/lib/listing";
 import { ListingCard } from "@/components/ListingCard";
 import { VisitCard } from "@/components/VisitCard";
-import { Calendar, Chat } from "@/components/Icons";
+import { ArrowRight, Bell, Calendar, Chat, Heart, Search, User } from "@/components/Icons";
 import { prefsSummary, prefsToSearch } from "@/lib/onboarding";
 import { searchPrefsOf } from "@/lib/onboardingData";
 import { allLocalities } from "@/lib/queries";
@@ -40,7 +40,7 @@ export default async function RenterDashboard() {
 
   const tiles = [
     { label: "Visits coming up", value: upcoming.length, note: upcoming.filter((v) => v.status === "confirmed").length + " confirmed", href: "/visits" },
-    { label: "Saved homes", value: liveSaved.length, note: cheapest !== null ? `from ${rupees(cheapest)}/month` : "tap ♡ to save", href: "/shortlist" },
+    { label: "Saved homes", value: liveSaved.length, note: cheapest !== null ? `from ${rupees(cheapest)}/month` : "tap the heart to save", href: "/shortlist" },
     { label: "Unread messages", value: unread, note: `${chats.length} chat${chats.length === 1 ? "" : "s"}`, href: "/inbox" },
     { label: "Seen lately", value: recent.length, note: "homes you opened", href: "#recent" },
   ];
@@ -65,17 +65,36 @@ export default async function RenterDashboard() {
         <Link href="/account" className="btn btn-ghost btn-sm">Account</Link>
       </div>
 
-      <ul className="dash-tiles" aria-label="Your search">
-        {tiles.map((t) => (
-          <li key={t.label}>
-            <Link href={t.href} className="card dash-tile dash-tile-link">
-              <span className="small muted">{t.label}</span>
-              <b className="dash-num">{t.value}</b>
-              <span className="small muted">{t.note}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {/* New here (nothing saved, booked or opened yet): three first steps instead of a row of zeros. */}
+      {tiles.every((t) => t.value === 0) ? (
+        <ol className="card first-steps" aria-label="Get started">
+          {[
+            { icon: <Search size={20} />, title: "Find homes you like", note: "Search by area, budget and size, or by your commute.", href: "/rent" },
+            { icon: <Heart size={20} />, title: "Save them with the heart", note: "Add notes and compare up to 3 side by side.", href: "/rent" },
+            { icon: <Calendar size={20} />, title: "Book a visit", note: "Pick a time the owner opened. Your number stays hidden.", href: "/rent?verified=1" },
+          ].map((s) => (
+            <li key={s.title}>
+              <Link href={s.href} className="link-row">
+                <span className="icon-badge">{s.icon}</span>
+                <span className="link-row-main"><b>{s.title}</b><span className="small muted">{s.note}</span></span>
+                <ArrowRight size={18} className="link-row-go" />
+              </Link>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <ul className="dash-tiles" aria-label="Your search">
+          {tiles.map((t) => (
+            <li key={t.label}>
+              <Link href={t.href} className="card dash-tile dash-tile-link">
+                <span className="small muted">{t.label}</span>
+                <b className="dash-num">{t.value}</b>
+                <span className="small muted">{t.note}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="card card-pad row for-you" style={{ justifyContent: "space-between", gap: 12 }}>
         <div style={{ minWidth: 0 }}>
@@ -102,13 +121,15 @@ export default async function RenterDashboard() {
       ) : null}
 
       <div className="grid-2 me-links">
-        <Link href="/about-you?next=%2Fme" className="card card-pad">
-          <b>About you</b>
-          <span className="small muted" style={{ display: "block" }}>{aboutCount ? `${aboutCount} answers · private to you` : "A few optional questions for better picks"}</span>
+        <Link href="/about-you?next=%2Fme" className="card link-row">
+          <span className="icon-badge"><User size={20} /></span>
+          <span className="link-row-main"><b>About you</b><span className="small muted">{aboutCount ? `${aboutCount} answers · private to you` : "A few optional questions for better picks"}</span></span>
+          <ArrowRight size={18} className="link-row-go" />
         </Link>
-        <Link href="/searches" className="card card-pad">
-          <b>Saved searches</b>
-          <span className="small muted" style={{ display: "block" }}>{searches.length ? `${searches.length} saved · ${searches.filter((x) => x.alert).length} with alerts` : "Save a search to hear about new homes"}</span>
+        <Link href="/searches" className="card link-row">
+          <span className="icon-badge"><Bell size={20} /></span>
+          <span className="link-row-main"><b>Saved searches</b><span className="small muted">{searches.length ? `${searches.length} saved · ${searches.filter((x) => x.alert).length} with alerts` : "Save a search to hear about new homes"}</span></span>
+          <ArrowRight size={18} className="link-row-go" />
         </Link>
       </div>
 
@@ -165,7 +186,7 @@ export default async function RenterDashboard() {
           </div>
         ) : (
           <div className="card card-pad">
-            <p className="small muted" style={{ margin: 0 }}>Save homes with ♡ while you search. Pick 3 to compare them side by side.</p>
+            <p className="small muted" style={{ margin: 0 }}>Save homes with the heart while you search. Pick 3 to compare them side by side.</p>
             <Link href="/rent" className="btn btn-primary" style={{ marginTop: 12 }}>Start searching</Link>
           </div>
         )}

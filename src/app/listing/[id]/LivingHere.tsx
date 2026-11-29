@@ -5,6 +5,7 @@ import { FACING, type ListingRow } from "@/lib/listing";
 import { rupees } from "@/lib/money";
 import { ESSENTIALS } from "@/lib/searchFilters";
 import { getT } from "@/lib/i18n/server";
+import { Check, Compass } from "@/components/Icons";
 import type { MessageKey } from "@/lib/i18n";
 
 // Shows a sentence with one part (the amount) in bold, whatever the language's word order.
@@ -61,16 +62,17 @@ export async function LivingHere({ l, work }: { l: ListingRow; work?: string }) 
         <div className="living-card">
           <b>{t("flt.essentials")}</b>
           <div className="row" style={{ gap: 6 }}>
-            {essentials.map((e) => <span key={e} className="chip chip-ess">✓ {e}</span>)}
-            {facing ? <span className="chip chip-ess">🧭 {t("liv.facing", { dir: facing })}</span> : null}
+            {essentials.map((e) => <span key={e} className="chip chip-ess"><Check size={14} /> {e}</span>)}
+            {facing ? <span className="chip chip-ess"><Compass size={14} /> {t("liv.facing", { dir: facing })}</span> : null}
           </div>
         </div>
       ) : null}
 
       <form className="living-card" method="get" action={`/listing/${l.id}`}>
         <label htmlFor="work-hub"><b>{t("liv.commute")}</b> <span className="tiny muted">{t("flt.rush")}</span></label>
-        <div className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
-          <select id="work-hub" name="work" className="select" defaultValue={hub?.slug ?? ""} style={{ flex: 1, minWidth: 0 }}>
+        <div className="row" style={{ gap: 8 }}>
+          {/* Wraps to its own line on narrow phones so the question is never cut off. */}
+          <select id="work-hub" name="work" className="select" defaultValue={hub?.slug ?? ""} style={{ flex: "1 1 250px", minWidth: 0 }}>
             <option value="">{t("flt.everyDay")}</option>
             {HUBS.map((h) => <option key={h.slug} value={h.slug}>{h.name}</option>)}
           </select>

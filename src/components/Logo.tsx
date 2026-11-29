@@ -1,13 +1,15 @@
-// The mark (Part 34, 2026-11-29, chosen by the user): two house roofs that join into the M of Moovin, with a small
-// marigold door between them, your way in. Moovin teal tile, white roofs. Simple enough to read at 16 px.
+// The mark (2026-11-30, chosen by the user): a solid white house whose two-peak roof is the M of Moovin, with a
+// marigold play-button door: homes you can watch before you visit. Moovin teal tile. Reads at 16 px.
 // src/app/icon.svg is the same drawing (re-run node scripts/make-icons.mjs after changing either).
-// onDark: on the teal header and footer the tile turns white with teal roofs, so it still stands out.
+// onDark: on the teal header and footer the tile turns white with a teal house, so it still stands out.
 export function LogoMark({ size = 32, onDark = false }: { size?: number; onDark?: boolean }) {
+  const tile = onDark ? "#fff" : "#0a7066";
+  const house = onDark ? "#0a7066" : "#fff";
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill={onDark ? "#fff" : "#0b7a6f"} />
-      <path d="M6.5 23V13.5l5-5 4.5 4.5 4.5-4.5 5 5V23" fill="none" stroke={onDark ? "#0b7a6f" : "#fff"} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="14" y="16.5" width="4" height="6.5" rx="1.25" fill="#ffb547" />
+      <rect width="32" height="32" rx="8" fill={tile} />
+      <path d="M7 25V14.2l4.6-5.2 4.4 4.6 4.4-4.6L25 14.2V25z" fill={house} stroke={house} strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M14 16.6v6.6l5.3-3.3z" fill="#ffb547" stroke="#ffb547" strokeWidth="1.3" strokeLinejoin="round" />
     </svg>
   );
 }

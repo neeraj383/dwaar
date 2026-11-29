@@ -5,12 +5,13 @@ import { SaveSearchButton } from "@/components/SaveSearchButton";
 import { getT } from "@/lib/i18n/server";
 import { LOCALES, isLocale, subset, translator as translatorFor } from "@/lib/i18n";
 import { CITIES } from "@/lib/places";
-import { allLocalities } from "@/lib/queries";
+import { allLocalities, popularAreas } from "@/lib/queries";
 import { PAGE_SIZE, findPlace, searchListings } from "@/lib/search";
 import { chips, parseFilters, toQuery, type Filters } from "@/lib/searchFilters";
 import { savedIds } from "@/lib/shortlist";
 import { ResultsMap } from "./ResultsMap";
 import { SearchControls } from "./SearchControls";
+import { Close } from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,13 @@ export default async function Rent({ searchParams }: { searchParams: SP }) {
   const localities = allLocalities();
   const suggestions = [...new Set([...localities.map((l) => l.name), ...localities.flatMap((l) => l.landmarks.split(",").map((s) => s.trim()).filter(Boolean))])];
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  // Quick places under the heading: stays offer the cities and pilgrimage towns; rent and buy offer Bengaluru areas,
+  // the busiest first (not the whole country in alphabetical order).
+  const blr = localities.filter((l) => !CITIES.some((c) => c.slug === l.slug));
+  const busiest = popularAreas(12).map((a) => a.slug);
+  const quickPlaces = f.deal === "stay"
+    ? CITIES.filter((c) => c.slug !== "bengaluru").slice(0, 12)
+    : [...blr].sort((a, b) => (busiest.indexOf(a.slug) + 1 || 99) - (busiest.indexOf(b.slug) + 1 || 99)).slice(0, 12);
   const link = (g: Partial<Filters>) => `/rent${toQuery({ ...f, page: 1, ...g })}${view === "map" ? (toQuery({ ...f, page: 1, ...g }) ? "&" : "?") + "view=map" : ""}`;
   // Part 32: headings in the visitor's language (place names stay as they are).
   const { t, locale } = await getT();
@@ -80,12 +88,12 @@ export default async function Rent({ searchParams }: { searchParams: SP }) {
 
       {chips(f).length || f.q || f.locality ? (
         <div className="locality-chips" aria-label="Active filters">
-          {(f.q || f.locality) ? <Link href={link({ q: "", locality: "", sort: f.sort === "distance" ? "recommended" : f.sort })} className="chip-x">{place?.label ?? f.q} ✕</Link> : null}
-          {chips(f).map((c) => <Link key={c.label} href={link(c.without)} className="chip-x">{c.label} ✕</Link>)}
+          {(f.q || f.locality) ? <Link href={link({ q: "", locality: "", sort: f.sort === "distance" ? "recommended" : f.sort })} className="chip-x">{place?.label ?? f.q} <Close size={14} /></Link> : null}
+          {chips(f).map((c) => <Link key={c.label} href={link(c.without)} className="chip-x">{c.label} <Close size={14} /></Link>)}
         </div>
       ) : (
         <div className="locality-chips" aria-label="Popular localities">
-          {localities.slice(0, 12).map((l) => <Link key={l.slug} href={`/rent?locality=${l.slug}`}>{l.name}</Link>)}
+          {quickPlaces.map((l) => <Link key={l.slug} href={`/rent${toQuery({ locality: l.slug, deal: f.deal })}`}>{l.name}</Link>)}
         </div>
       )}
 

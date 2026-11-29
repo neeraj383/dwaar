@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 
 type Props =
-  | { kind: "home"; listingId: number; loggedIn: boolean; reasons: Record<string, string> }
+  | { kind: "home"; listingId: number; loggedIn: boolean; reasons: Record<string, string>; label?: string }
   | { kind: "person"; conversationId: number; name: string; loggedIn: true; reasons: Record<string, string> };
 
 // "Report this home" (listing page) or "Report <name>" (chat). Opens a small sheet with reasons.
@@ -14,7 +14,7 @@ export function ReportButton(props: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
-  const label = props.kind === "home" ? "Report this home" : `Report ${props.name}`;
+  const label = props.kind === "home" ? props.label ?? "Report this home" : `Report ${props.name}`;
 
   if (!props.loggedIn) {
     return <Link href={`/login?next=${encodeURIComponent(`/listing/${props.listingId}`)}`} className="linklike small">{label}</Link>;

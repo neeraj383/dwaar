@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import { dayLabel, timeIN } from "@/lib/time";
 
 type Day = { date: string; slots: string[] };
-type Props = { listingId: number; visitId?: number; value: string | null; onChange: (iso: string | null) => void; ownerHint?: boolean; onNoSlots?: () => void };
+type Props = { listingId: number; visitId?: number; value: string | null; onChange: (iso: string | null) => void; ownerHint?: boolean; onNoSlots?: () => void; loadingLabel?: string };
 
 // Pick a day, then a 30-minute slot, from the owner's open visit times (loaded from the server).
-export function SlotPicker({ listingId, visitId, value, onChange, ownerHint, onNoSlots }: Props) {
+export function SlotPicker({ listingId, visitId, value, onChange, ownerHint, onNoSlots, loadingLabel = "Loading open times…" }: Props) {
   const [days, setDays] = useState<Day[] | null>(null);
   const [hasTimes, setHasTimes] = useState(true);
   const [day, setDay] = useState<string | null>(null);
@@ -30,7 +30,7 @@ export function SlotPicker({ listingId, visitId, value, onChange, ownerHint, onN
   }, [listingId, visitId]);
 
   if (error) return <p className="error-text">{error}</p>;
-  if (!days) return <p className="muted small" aria-live="polite">Loading open times…</p>;
+  if (!days) return <p className="muted small" aria-live="polite">{loadingLabel}</p>;
   if (!days.length) {
     return (
       <div className="banner banner-info">

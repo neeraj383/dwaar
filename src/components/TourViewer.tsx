@@ -5,6 +5,7 @@ import type { TourScene, TourView } from "@/lib/tours";
 import { angleDiff } from "@/lib/capture/spin";
 import { watchOrientation, askMotionPermission } from "@/lib/client/sensors";
 import { dataSaverOn } from "./DataSaverToggle";
+import { ChevronLeft, ChevronRight, Close, Cube, Expand, Move, Star } from "./Icons";
 import dynamic from "next/dynamic";
 // Loaded only when "View in 3D" is tapped (Part 19), keeping the walking code out of the listing page.
 const Splat3DViewer = dynamic(() => import("./Splat3DViewer").then((m) => m.Splat3DViewer), { ssr: false });
@@ -21,6 +22,8 @@ type Props = {
   edit?: TourEdit; // owner review mode
   goTo?: { sceneId: number; n: number }; // jump to a room from outside (floor plan); n changes each request
   onScene?: (sceneId: number) => void;
+  labels?: { look: string; stopLook: string; drag: string; sample?: string }; // translated on the server (renter pages)
+  sampleScenes?: number[]; // rooms showing a sample photo instead of their test pictures (off the live site only)
 };
 
 const VIEW_FOV = 60; // degrees of the room visible across the screen
@@ -28,7 +31,8 @@ const LINK_VISIBLE_DEG = 34;
 
 // Walk through a home: turn inside each room (drag, swipe, arrow keys, or turn the phone),
 // and tap the arrows on doorways to move between rooms. A room list below works without dragging.
-export function TourViewer({ tour, edit, goTo, onScene }: Props) {
+export function TourViewer({ tour, edit, goTo, onScene, labels, sampleScenes }: Props) {
+  const L = { look: "Look around", stopLook: "Stop looking around", drag: "Drag to look around", sample: "Sample photos, not this home", ...labels };
   const scenes = tour.scenes;
   const [sceneId, setSceneId] = useState(scenes[0]?.id ?? 0);
   const [yaw, setYaw] = useState(0);
@@ -205,7 +209,7 @@ export function TourViewer({ tour, edit, goTo, onScene }: Props) {
           <div className="tv-gate">
             {tour.cover ? <img src={tour.cover.sm ?? tour.cover.lg} alt={`${scene.name}, cover photo`} /> : null}
             <button className="btn btn-primary" onClick={() => setStarted(true)}>
-              Open the tour ({Math.max(1, Math.round(tour.bytesSm / 1_000_000 * 10) / 10)} MB)
+              Open the tour ({tour.bytesSm < 1_000_000 ? `${Math.max(1, Math.round(tour.bytesSm / 1000))} KB` : `${Math.round(tour.bytesSm / 100_000) / 10} MB`})
             </button>
           </div>
         ) : scene.video ? (
@@ -230,22 +234,23 @@ export function TourViewer({ tour, edit, goTo, onScene }: Props) {
 
         {started && scene.three?.splat ? (
           <button ref={btn3d} className="tv-3d" onPointerDown={(e) => e.stopPropagation()} onClick={() => setShow3d(true)}>
-            <span aria-hidden="true">◆</span> View in 3D{scene.three.bytes ? <small>{(scene.three.bytes / 1_000_000).toFixed(1)} MB</small> : null}
+            <Cube size={18} /> View in 3D{scene.three.bytes ? <small>{(scene.three.bytes / 1_000_000).toFixed(1)} MB</small> : null}
           </button>
         ) : null}
 
         <div className="tv-top">
-          <span className="tv-room">{scene.name}{!isSpin && scene.frames.length > 1 ? ` · ${photo + 1}/${scene.frames.length}` : ""}</span>
+          <span className="tv-room">{scene.name}{!isSpin && scene.frames.length > 1 ? ` · ${photo + 1}/${scene.frames.length}` : ""}
+            {sampleScenes?.includes(scene.id) ? <small className="tv-sample">{L.sample}</small> : null}</span>
           <span className="row" style={{ gap: 6 }}>
             <button className="tv-btn" onPointerDown={(e) => e.stopPropagation()} onClick={() => setHd((h) => !h)} aria-pressed={hd} title="Picture quality">{hd ? "HD" : "Lite"}</button>
-            <button className="tv-btn" onPointerDown={(e) => e.stopPropagation()} onClick={fullscreen} aria-label="Full screen">⤢</button>
+            <button className="tv-btn" onPointerDown={(e) => e.stopPropagation()} onClick={fullscreen} aria-label="Full screen"><Expand size={16} /></button>
           </span>
         </div>
 
         {started && (isSpin || scene.frames.length > 1) ? (
           <>
-            <button className="tv-arrow left" onPointerDown={(e) => e.stopPropagation()} onClick={() => step(-1)} aria-label={isSpin ? "Turn left" : "Previous photo"}>‹</button>
-            <button className="tv-arrow right" onPointerDown={(e) => e.stopPropagation()} onClick={() => step(1)} aria-label={isSpin ? "Turn right" : "Next photo"}>›</button>
+            <button className="tv-arrow left" onPointerDown={(e) => e.stopPropagation()} onClick={() => step(-1)} aria-label={isSpin ? "Turn left" : "Previous photo"}><ChevronLeft size={22} /></button>
+            <button className="tv-arrow right" onPointerDown={(e) => e.stopPropagation()} onClick={() => step(1)} aria-label={isSpin ? "Turn right" : "Next photo"}><ChevronRight size={22} /></button>
           </>
         ) : null}
 
@@ -254,9 +259,9 @@ export function TourViewer({ tour, edit, goTo, onScene }: Props) {
         {isSpin && started ? (
           <div className="tv-bottom">
             <button className={`tv-btn ${gyro ? "on" : ""}`} onPointerDown={(e) => e.stopPropagation()} onClick={toggleGyro}>
-              {gyro ? "Stop looking around" : "📱 Look around"}
+              {gyro ? L.stopLook : <><Move size={16} /> {L.look}</>}
             </button>
-            <span className="tv-hint">{gyro ? "Turn your phone" : "Drag to look around"}</span>
+            <span className="tv-hint">{gyro ? "Turn your phone" : L.drag}</span>
           </div>
         ) : null}
       </div>
@@ -283,7 +288,7 @@ function LinkButton({ name, style, onGo, onRemove }: { name?: string; style?: Re
     <button className="tv-link" style={style} onPointerDown={(e) => e.stopPropagation()} onClick={onGo}>
       → {name}
       {onRemove ? (
-        <span className="tv-unlink" role="button" aria-label={`Remove the arrow to ${name}`} onClick={(e) => { e.stopPropagation(); onRemove(); }}>✕</span>
+        <span className="tv-unlink" role="button" aria-label={`Remove the arrow to ${name}`} onClick={(e) => { e.stopPropagation(); onRemove(); }}><Close size={14} /></span>
       ) : null}
     </button>
   );
@@ -312,7 +317,7 @@ function EditPanel({ scene, scenes, yaw, isSpin, isCover, frameSeq, linkTarget, 
       {scene.three ? <ThreeStatus scene={scene} onRetry={edit.onRetry3d} /> : null}
       {frameSeq !== null ? (
         <button className="btn btn-ghost btn-sm" disabled={isCover} onClick={() => edit.onCover(scene.id, frameSeq)}>
-          {isCover ? "★ This is the cover photo" : "Use this view as the cover photo"}
+          {isCover ? <><Star size={15} /> This is the cover photo</> : "Use this view as the cover photo"}
         </button>
       ) : null}
     </div>

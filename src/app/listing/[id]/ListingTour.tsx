@@ -8,13 +8,13 @@ import { FloorPlanView } from "@/components/FloorPlan";
 import { TourViewer } from "@/components/TourViewer";
 
 // The tour and the floor plan on a listing page. Tapping a room on the plan opens it in the tour.
-export function ListingTour({ listingId, tour, plan }: { listingId: number; tour: TourView; plan: FloorPlan | null }) {
+export function ListingTour({ listingId, tour, plan, labels, sampleScenes }: { listingId: number; tour: TourView; plan: FloorPlan | null; labels?: { look: string; stopLook: string; drag: string; sample?: string }; sampleScenes?: number[] }) {
   const [goTo, setGoTo] = useState<{ sceneId: number; n: number } | undefined>();
   const active = useTourTime(listingId);
   return (
     <div className="stack">
       <div onPointerDown={active} onKeyDown={active} onTouchStart={active}>
-        <TourViewer tour={tour} goTo={goTo} />
+        <TourViewer tour={tour} goTo={goTo} labels={labels} sampleScenes={sampleScenes} />
       </div>
       {plan && plan.rooms.length ? (
         <details className="card card-pad" open>

@@ -6,7 +6,7 @@
 //   - API calls, uploads and everything else: never touched (straight to the network).
 // Owners' unsent shots are already safe in IndexedDB (lib/client/uploadQueue.ts); this file doesn't handle them.
 
-const VERSION = "moovin-v3"; // v2 (Part 24): push notifications; v3 (Part 34): the Moovin name and icons
+const VERSION = "moovin-v4"; // v2 (Part 24): push notifications; v3 (Part 34): the Moovin name and icons; v4: the new logo
 const SHELL = `${VERSION}-shell`;
 const FILES = `${VERSION}-files`;
 const OFFLINE_URL = "/offline";

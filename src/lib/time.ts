@@ -60,3 +60,25 @@ export function dayLabel(date: string, now = new Date()): string {
   if (date === tomorrow) return "Tomorrow";
   return new Date(date + "T12:00:00+05:30").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: IST }).replace(",", "");
 }
+
+// The same labels in the visitor's language (2026-11-30): t() gives the words, `html` (en-IN, hi-IN…) the month names.
+type Tr = (key: "time.now" | "time.from" | "time.today" | "time.yesterday" | "time.days" | "time.weeks" | "time.months", vars?: Record<string, string | number>) => string;
+export function availableText(t: Tr, html: string, date: string | null | undefined, now = new Date()): string {
+  if (!date || date <= todayIN(now)) return t("time.now");
+  const d = new Date(date + "T00:00:00+05:30");
+  return t("time.from", { date: d.toLocaleDateString(html, { day: "numeric", month: "short", timeZone: IST }) });
+}
+export function agoText(t: Tr, iso: string | null | undefined, now = new Date()): string {
+  if (!iso) return "";
+  const days = Math.floor((now.getTime() - new Date(iso).getTime()) / 86_400_000);
+  if (days <= 0) return t("time.today");
+  if (days === 1) return t("time.yesterday");
+  if (days < 14) return t("time.days", { n: days });
+  if (days < 60) return t("time.weeks", { n: Math.floor(days / 7) });
+  return t("time.months", { n: Math.floor(days / 30) });
+}
+export function dateText(html: string, iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = iso.length === 10 ? new Date(iso + "T00:00:00+05:30") : new Date(iso);
+  return d.toLocaleDateString(html, { day: "numeric", month: "short", year: "numeric", timeZone: IST });
+}

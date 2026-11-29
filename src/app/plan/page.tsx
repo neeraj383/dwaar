@@ -30,7 +30,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
         ) : (
           <div className="card empty">
             <h2 style={{ fontSize: "1.1rem" }}>Shortlist a few homes first</h2>
-            <p className="muted">Tap the ♡ on at least two homes you'd like to see, then come back here.</p>
+            <p className="muted">Tap the heart on at least two homes you'd like to see, then come back here.</p>
             <Link href="/rent" className="btn btn-primary">Find homes</Link>
           </div>
         )}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ownerSetup } from "@/lib/onboardingData";
+import { Check } from "./Icons";
 import "./owner-setup.css";
 
 // "Get your home live" (Part 25): the owner's steps from sign-up to a live home, worked out from what they've done.
@@ -23,7 +24,7 @@ export function OwnerSetup({ userId }: { userId: number }) {
       <ol className="setup-steps">
         {steps.map((s) => (
           <li key={s.key} className={s.done ? "done" : s === next ? "next" : ""}>
-            <span className="setup-dot" aria-hidden="true">{s.done ? "✓" : ""}</span>
+            <span className="setup-dot" aria-hidden="true">{s.done ? <Check size={14} /> : null}</span>
             <div>
               {s.done ? <b>{s.label}</b> : <Link href={s.href}><b>{s.label}</b></Link>}
               {s.done ? <span className="sr-only"> (done)</span> : <span className="tiny muted">{s.hint}</span>}

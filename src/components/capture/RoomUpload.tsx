@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Check } from "@/components/Icons";
 import type { CaptureMode, RoomType } from "@/lib/capture/rooms";
 import { ISSUE_TIPS } from "@/lib/capture/quality";
 import { galleryReport, judgePass, PASS_ORDER, PASSES, type PassKey } from "@/lib/capture/walk3d";
@@ -99,7 +100,7 @@ export function RoomUpload({ room, mode, passesDone, onShot, onClose }: Props) {
       onDrop={(e) => { e.preventDefault(); setOver(null); onFiles(e.dataTransfer.files, pass); }}>
       <input id={id} type="file" className="sr-only" accept={accept} multiple={multiple} onChange={(e) => { onFiles(e.currentTarget.files, pass); e.currentTarget.value = ""; }} />
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4" /><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg>
-      <b>{done ? `✓ ${label}` : label}</b>
+      <b>{done ? <><Check size={16} /> {label}</> : label}</b>
       <span className="small muted">{hint}</span>
       <label htmlFor={id} className="btn btn-secondary btn-sm">{done ? "Replace" : multiple ? "Choose files" : "Choose a file"}</label>
     </div>
@@ -127,7 +128,7 @@ export function RoomUpload({ room, mode, passesDone, onShot, onClose }: Props) {
           <ul className="upload-rows" aria-live="polite">
             {rows.map((r) => (
               <li key={r.key} className={r.state}>
-                <span className="upload-dot" aria-hidden="true">{r.state === "added" ? "✓" : r.state === "checking" ? "…" : "!"}</span>
+                <span className="upload-dot" aria-hidden="true">{r.state === "added" ? <Check size={14} /> : r.state === "checking" ? "…" : "!"}</span>
                 <span className="upload-name"><b>{r.name}</b><span className="small">{r.note}</span></span>
                 {r.state === "weak" && r.shot ? (
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => { add(r.shot!); update(r.key, { state: "added", note: "Added anyway" }); }}>Upload anyway</button>

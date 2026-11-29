@@ -29,7 +29,7 @@ export default function DesignPage() {
       <div className="row"><LogoMark size={48} /><h1 style={{ margin: 0 }}>Design system</h1></div>
       <p className="muted">
         One brand colour, Moovin teal, with a tiny marigold spark, on a pale teal page. Green appears only for "verified".
-        Bricolage Grotesque for headings, Plus Jakarta Sans for everything else. Built for budget Android phones at 360–390px first.
+        Manrope for headings, Inter for everything else, Noto Sans for Indian scripts. Line icons only, never emoji. Built for budget Android phones at 360–390px first.
       </p>
 
       <h2>Colour</h2>
@@ -45,9 +45,9 @@ export default function DesignPage() {
       <h2>Type</h2>
       <div className="card card-pad stack">
         {/* A sample of the page-title style (the page itself has one real h1). */}
-        <p className="h1-sample" style={{ margin: 0 }}>Bricolage Grotesque heading</p>
+        <p className="h1-sample" style={{ margin: 0 }}>Manrope heading</p>
         <h2 style={{ margin: 0 }}>Section heading</h2>
-        <p style={{ margin: 0 }}>Plus Jakarta Sans body text at 16px, tabular numbers for money: {rupees(42000)} · {rupees(1850000)} · {rupeesShort(1850000)}</p>
+        <p style={{ margin: 0 }}>Inter body text at 16px, tabular numbers for money: {rupees(42000)} · {rupees(1850000)} · {rupeesShort(1850000)}</p>
       </div>
 
       <h2>Buttons</h2>

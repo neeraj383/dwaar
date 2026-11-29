@@ -20,7 +20,7 @@ export function ApprovePlan({ listingId, approvedAt }: { listingId: number; appr
       setBusy(false);
     }
   }
-  if (done) return <p className="small" role="status" style={{ margin: 0 }}><span className="chip chip-verified">✓ Floor plan approved {done}</span></p>;
+  if (done) return <p className="small" role="status" style={{ margin: 0 }}><span className="chip chip-verified">Floor plan approved {done}</span></p>;
   return (
     <div className="row" style={{ gap: 8 }}>
       <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={approve}>Approve floor plan</button>

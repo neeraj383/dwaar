@@ -1,15 +1,17 @@
 "use client";
 import { useRef, useState } from "react";
-import { Grid } from "./Icons";
+import { Close, Grid } from "./Icons";
 
 export type MosaicPhoto = { lg: string; sm: string; alt: string };
 
-type Props = { title: string; photos: MosaicPhoto[]; sample?: boolean; morph?: string };
+type Labels = { sample: string; showAll: string; count: string; close: string };
+type Props = { title: string; photos: MosaicPhoto[]; sample?: boolean; morph?: string; labels?: Labels };
 
 // A home's photos, Airbnb style (Part 21): one big photo and four small on computers, a swipeable strip with a
 // counter on phones, and "Show all photos" opening every photo in a full-screen gallery (a native <dialog>: Esc
 // closes it and focus returns to the button).
-export function PhotoMosaic({ title, photos, sample, morph }: Props) {
+export function PhotoMosaic({ title, photos, sample, morph, labels }: Props) {
+  const L = labels ?? { sample: "Sample photos, not this home", showAll: "Show all photos", count: `${photos.length} photos`, close: "Close" };
   const dialog = useRef<HTMLDialogElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
@@ -46,13 +48,13 @@ export function PhotoMosaic({ title, photos, sample, morph }: Props) {
         ))}
       </div>
       <span className="pm-count" aria-hidden="true">{at + 1} / {photos.length}</span>
-      {sample ? <span className="cp-sample pm-sample">Sample photos, not this home</span> : null}
-      <button type="button" className="pm-all" onClick={() => open(0)}><Grid size={16} /> Show all photos</button>
+      {sample ? <span className="cp-sample pm-sample">{L.sample}</span> : null}
+      <button type="button" className="pm-all" onClick={() => open(0)}><Grid size={16} /> {L.showAll}</button>
 
       <dialog ref={dialog} className="pm-dialog" aria-label={`Photos of ${title}`}>
         <div className="pm-dialog-bar">
-          <b>{photos.length} photos{sample ? " · samples, not this home" : ""}</b>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => dialog.current?.close()}>✕ Close</button>
+          <b>{L.count}{sample ? ` · ${L.sample}` : ""}</b>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => dialog.current?.close()}><Close size={16} /> {L.close}</button>
         </div>
         <div className="pm-gallery">
           {photos.map((p) => (

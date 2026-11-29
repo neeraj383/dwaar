@@ -22,7 +22,7 @@ export default async function SearchesPage() {
         {searches.length ? <SearchList searches={searches} /> : (
           <div className="card empty">
             <h3>No saved searches yet</h3>
-            <p className="muted">Search for homes, set your filters, then tap <b>🔔 Save search</b>.</p>
+            <p className="muted">Search for homes, set your filters, then tap <b>Save search</b>.</p>
             <Link href="/rent" className="btn btn-primary">Search homes</Link>
           </div>
         )}

@@ -51,7 +51,7 @@ export function InstallApp({ variant = "link" }: { variant?: "link" | "card" }) 
   }
 
   if (mode === "hidden") return null;
-  if (mode === "installed") return <span className="small" role="status">App installed ✓ Open Moovin from your home screen.</span>;
+  if (mode === "installed") return <span className="small" role="status">App installed. Open Moovin from your home screen.</span>;
 
   const button = (
     <button ref={opener} type="button" className={variant === "card" ? "btn btn-primary" : "btn btn-ghost btn-sm"} onClick={() => void install()}>

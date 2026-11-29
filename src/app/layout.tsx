@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Manrope, Noto_Sans_Devanagari, Noto_Sans_Kannada } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth";
 import { LogoMark, Wordmark, appName } from "@/components/Logo";
 import { BottomNav } from "@/components/BottomNav";
@@ -19,10 +19,19 @@ import { unreadMessages } from "@/lib/chat";
 import { unreadUpdates } from "@/lib/notify";
 import "./globals.css";
 
-// Part 34: Plus Jakarta Sans for everything, Bricolage Grotesque for headings and the wordmark (Latin only; Indian
-// scripts use the phone's own fonts).
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap", weight: ["600", "700"] });
+// Fonts (2026-11-30, chosen by the user): Inter for text, prices and buttons, Manrope for headings and the wordmark
+// (Latin only, both variable). Hindi, Marathi and Kannada get their matching Noto Sans script: only the visitor's
+// language is switched on (its class sets --font-script), it's never preloaded, and its unicode range means English
+// pages download nothing extra.
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+// (next/font needs each call written out with literal options.)
+const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-script", display: "swap", preload: false, adjustFontFallback: false });
+const knda = Noto_Sans_Kannada({ subsets: ["kannada"], variable: "--font-script", display: "swap", preload: false, adjustFontFallback: false });
+// Only the fully translated scripts (Devanagari for Hindi and Marathi, and Kannada) get a web font: next/font writes
+// an @font-face for every subset of each family into the shared stylesheet, and the listing page has no room for
+// five more. Tamil, Telugu, Bengali, Malayalam and Gujarati use the phone's own fonts for now.
+const SCRIPT_FONT: Partial<Record<keyof typeof LOCALES, string>> = { hi: deva.variable, mr: deva.variable, kn: knda.variable };
 
 // The tab title follows the visitor's language (Part 33); page titles themselves stay English for search engines.
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { t, locale } = await getT(); // Part 32
   return (
     // suppressHydrationWarning: the theme script sets data-theme on <html> before React starts (Part 31).
-    <html lang={LOCALES[locale].html} className={`${jakarta.variable} ${bricolage.variable}`} suppressHydrationWarning>
+    <html lang={LOCALES[locale].html} className={`${inter.variable} ${manrope.variable} ${SCRIPT_FONT[locale] ?? ""}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
@@ -96,27 +105,37 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="main" tabIndex={-1}>{children}</main>
         <BottomNav loggedIn={!!user} isOwner={isOwner} savedCount={savedCount} unread={unread}
           labels={{ home: t("bn.home"), search: t("bn.search"), shortlist: t("nav.shortlist"), inbox: t("nav.inbox"), myHomes: t("nav.myHomes"), me: t("bn.me"), login: t("nav.login") }} />
+        {/* The footer: the brand and the no-token promise, three link columns, then the device settings. */}
         <footer className="site-footer">
           <div className="wrap">
-            <div className="row">
-              <b>{appName()}</b>
-              <span>{t("foot.made")}</span>
-              <Link href="/rent">{t("foot.rent")}</Link>
-              <Link href="/owner">{t("foot.owners")}</Link>
-              <Link href="/how-to-shoot">{t("foot.howShoot")}</Link>
-              <Link href="/3d">{t("foot.threeD")}</Link>
-              <Link href="/privacy">{t("foot.privacy")}</Link>
-              <Link href="/terms">{t("foot.terms")}</Link>
-              <Link href="/team">{t("foot.team")}</Link>
+            <div className="foot-grid">
+              <div className="foot-brand">
+                <span className="logo"><LogoMark onDark /><b><Wordmark /></b></span>
+                <p>{t("foot.noToken")}</p>
+              </div>
+              <nav aria-labelledby="foot-explore">
+                <h2 id="foot-explore" className="foot-h">{t("foot.explore")}</h2>
+                <Link href="/rent">{t("foot.rent")}</Link>
+                <Link href="/3d">{t("foot.threeD")}</Link>
+                <Link href="/shortlist">{t("nav.shortlist")}</Link>
+              </nav>
+              <nav aria-labelledby="foot-owners">
+                <h2 id="foot-owners" className="foot-h">{t("foot.owners")}</h2>
+                <Link href={isOwner ? "/owner" : "/owner/login"}>{t("nav.listHome")}</Link>
+                <Link href="/how-to-shoot">{t("foot.howShoot")}</Link>
+              </nav>
+              <nav aria-labelledby="foot-about">
+                <h2 id="foot-about" className="foot-h">{appName()}</h2>
+                <Link href="/privacy">{t("foot.privacy")}</Link>
+                <Link href="/terms">{t("foot.terms")}</Link>
+                <Link href="/team">{t("foot.team")}</Link>
+              </nav>
             </div>
-            <p className="tiny" style={{ marginTop: 10 }}>
-              {t("foot.noToken")}
-            </p>
-            <div className="row small" style={{ marginTop: 8, gap: 12 }}><DataSaverToggle /><ThemeToggle id="theme-footer" /><InstallApp /></div>
-            <div className="row small" style={{ marginTop: 8, gap: 12 }}>
-              <LangSwitch locale={locale} t={t} id="lang-footer" />
-              {locale !== "en" ? <span className="tiny">{t("lang.beta")}</span> : null}
+            <div className="foot-settings small">
+              <DataSaverToggle label={t("set.dataSaver")} /><ThemeToggle id="theme-footer" labels={{ look: t("set.look"), auto: t("set.auto"), light: t("set.light"), dark: t("set.dark") }} /><LangSwitch locale={locale} t={t} id="lang-footer" /><InstallApp />
             </div>
+            {locale !== "en" ? <p className="tiny">{t("lang.beta")}</p> : null}
+            <p className="tiny foot-copy">© {new Date().getFullYear()} {appName()} · {t("foot.made")}</p>
           </div>
         </footer>
       </body>
