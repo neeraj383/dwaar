@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Inter, Manrope, Noto_Sans_Devanagari, Noto_Sans_Kannada } from "next/font/google";
+import { Baloo_2, Inter, Manrope, Noto_Sans_Devanagari, Noto_Sans_Kannada } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth";
 import { LogoMark, Wordmark, appName } from "@/components/Logo";
 import { BottomNav } from "@/components/BottomNav";
@@ -25,6 +25,8 @@ import "./globals.css";
 // pages download nothing extra.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+// The wordmark only (2026-11-30, chosen by the user): Baloo 2 ExtraBold, rounded and warm, by Ek Type (an Indian studio).
+const baloo = Baloo_2({ subsets: ["latin"], weight: ["800"], variable: "--font-logo", display: "swap" });
 // (next/font needs each call written out with literal options.)
 const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-script", display: "swap", preload: false, adjustFontFallback: false });
 const knda = Noto_Sans_Kannada({ subsets: ["kannada"], variable: "--font-script", display: "swap", preload: false, adjustFontFallback: false });
@@ -58,7 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { t, locale } = await getT(); // Part 32
   return (
     // suppressHydrationWarning: the theme script sets data-theme on <html> before React starts (Part 31).
-    <html lang={LOCALES[locale].html} className={`${inter.variable} ${manrope.variable} ${SCRIPT_FONT[locale] ?? ""}`} suppressHydrationWarning>
+    <html lang={LOCALES[locale].html} className={`${inter.variable} ${manrope.variable} ${baloo.variable} ${SCRIPT_FONT[locale] ?? ""}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

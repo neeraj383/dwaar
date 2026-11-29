@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { otpMode } from "@/lib/auth";
-import { LogoMark, appName } from "@/components/Logo";
+import { LogoMark, Wordmark, appName } from "@/components/Logo";
 import { Calendar, Camera, Chat, Lock, Rupee, ShieldCheck } from "@/components/Icons";
 import { LoginForm } from "@/app/login/LoginForm";
 import "./auth.css";
@@ -54,7 +54,7 @@ export async function AuthPage({ door, next }: { door: keyof typeof DOORS; next:
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="auth-photo" src={d.photo} alt="" fetchPriority="high" />
         <div className="auth-art-copy">
-          <span className="auth-brand"><LogoMark size={36} /> {appName()}</span>
+          <span className="auth-brand"><LogoMark size={36} /> <Wordmark /></span>
           <p className="auth-welcome">{d.welcome}</p>
           <p className="auth-sub">{d.sub}</p>
           <ul className="auth-reasons">

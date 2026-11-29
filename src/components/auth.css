@@ -7,7 +7,7 @@
 .auth-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; animation: hero-zoom 16s cubic-bezier(0.2, 0.6, 0.2, 1) both; }
 .auth-art::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 20%, rgba(0, 0, 0, 0.7) 100%); }
 .auth-art-copy { padding: 22px; width: 100%; animation: fade-up 600ms var(--ease) 100ms both; }
-.auth-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.35rem; letter-spacing: -0.035em; }
+.auth-brand { display: inline-flex; align-items: center; gap: 10px; font: 800 1.5rem/1 var(--font-logo), var(--font-manrope), sans-serif; letter-spacing: -0.01em; }
 .auth-welcome { font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; margin: 12px 0 0; max-width: 16ch; text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3); }
 .auth-reasons { display: none; list-style: none; margin: 18px 0 0; padding: 0; gap: 10px; }
 .auth-reasons li { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; color: rgba(255, 255, 255, 0.94); }
