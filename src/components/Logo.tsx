@@ -18,10 +18,28 @@ export function appName(): string {
   return process.env.APP_NAME || "Moovin";
 }
 
-// The wordmark: the name in lowercase, with its "oo" picked out (two eyes looking round a home). Other names show plain.
+// The wordmark (2026-11-30, the user: "capitalise the M … make the two oo like eyes that look at the logo"):
+// "Moovin" with its "oo" drawn as two eyes, pupils turned left towards the house mark beside it. The eyes are an
+// inline SVG sized in em, so they follow the wordmark's font size, and use currentColor (mint on the teal header,
+// teal on white, via .logo-oo). Screen readers get the plain name. Other names show plain.
 export function Wordmark() {
-  const name = appName().toLowerCase();
-  const i = name.indexOf("oo");
+  const name = appName();
+  const i = name.toLowerCase().indexOf("oo");
   if (i < 0) return <>{name}</>;
-  return <>{name.slice(0, i)}<span className="logo-oo">oo</span>{name.slice(i + 2)}</>;
+  const cap = name.charAt(0).toUpperCase() + name.slice(1, i);
+  return (
+    <>
+      <span className="sr-only">{cap + name.slice(i)}</span>
+      <span aria-hidden="true">
+        {cap}
+        <svg className="logo-oo" viewBox="0 0 56 28" width="1.16em" height="0.58em" fill="none">
+          <circle cx="14" cy="14" r="10.6" stroke="currentColor" strokeWidth="6" />
+          <circle cx="42" cy="14" r="10.6" stroke="currentColor" strokeWidth="6" />
+          <circle cx="10.2" cy="14.8" r="5" fill="currentColor" />
+          <circle cx="38.2" cy="14.8" r="5" fill="currentColor" />
+        </svg>
+        {name.slice(i + 2)}
+      </span>
+    </>
+  );
 }

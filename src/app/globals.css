@@ -101,7 +101,8 @@ main:focus { outline: none; }
 .site-header :focus-visible { outline-color: #fff; }
 .site-header .wrap { display: flex; align-items: center; gap: 14px; height: 68px; }
 .logo { display: flex; align-items: center; gap: 9px; text-decoration: none; color: #fff; font: 800 1.65rem/1 var(--font-logo), var(--font-manrope), sans-serif; letter-spacing: -0.01em; }
-.logo-oo { color: var(--mint); }
+.logo-oo { color: var(--mint); display: inline-block; vertical-align: -0.01em; margin: 0 0.03em; }
+.logo, .auth-brand { white-space: nowrap; }
 .logo small { display: block; font: 500 0.68rem var(--font-body); letter-spacing: 0.01em; color: var(--mint); margin-top: 3px; white-space: nowrap; }
 @media (min-width: 561px) and (max-width: 1279px) { .logo small { display: none; } }
 .nav { margin-left: auto; display: flex; align-items: center; gap: 2px; }
