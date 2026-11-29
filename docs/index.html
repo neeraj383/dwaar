@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moovin – rent or buy a home without a broker</title>
+  <meta name="description" content="Moovin: homes in Bengaluru you can tour on your phone before you visit. No brokers.">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="demo-strip">
+  Demo website for Moovin. Logins and the database are part of the full app, which runs from the
+  <a href="https://github.com/neeraj383/dwaar">source code</a>.
+</div>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top" aria-label="Moovin home">
+      <img src="img/icon.svg" alt="" width="34" height="34">
+      <span class="wordmark">M<svg class="oo" viewBox="0 0 56 28" aria-hidden="true"><circle cx="14" cy="14" r="10.6"/><circle cx="42" cy="14" r="10.6"/><circle class="p" cx="10.2" cy="14.8" r="5"/><circle class="p" cx="38.2" cy="14.8" r="5"/></svg>vin</span>
+    </a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav">
+      <a href="#homes">Find a home</a>
+      <a href="#how">How it works</a>
+      <a href="#list">List your home</a>
+      <a href="#about">About</a>
+      <a href="#contact" class="nav-cta">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <p class="eyebrow">Bengaluru · rent · buy · short stays</p>
+        <h1>See the home on your phone<br>before you go and see it.</h1>
+        <p class="lead">Owners shoot a walk-through of their home on their own phone. You tour it, shortlist it and book a visit,
+          straight with the owner. No broker, no brokerage.</p>
+
+        <form class="search" id="heroSearch">
+          <label>
+            <span>Area</span>
+            <select id="qArea">
+              <option value="">Anywhere in Bengaluru</option>
+            </select>
+          </label>
+          <label>
+            <span>Looking to</span>
+            <select id="qDeal">
+              <option value="rent">Rent</option>
+              <option value="buy">Buy</option>
+            </select>
+          </label>
+          <label>
+            <span>Budget</span>
+            <select id="qBudget"></select>
+          </label>
+          <button type="submit" class="btn">Search</button>
+        </form>
+      </div>
+      <div class="hero-pic">
+        <img src="img/living-2.webp" alt="Sample living room" width="520" height="390">
+        <div class="hero-badge">
+          <strong>Verified tour</strong>
+          <span>shot by the owner, checked by us</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="band">
+    <div class="wrap">
+      <h2>How Moovin works</h2>
+      <ol class="steps">
+        <li>
+          <span class="num">1</span>
+          <h3>Owner shoots a tour</h3>
+          <p>The app guides the owner room by room on their phone. About 10 minutes, no photographer needed.</p>
+        </li>
+        <li>
+          <span class="num">2</span>
+          <h3>You tour it from home</h3>
+          <p>Walk through every room, check the kitchen and the bathroom, and compare homes side by side.</p>
+        </li>
+        <li>
+          <span class="num">3</span>
+          <h3>Book a visit, no broker</h3>
+          <p>Pick a time the owner has opened up. The exact address is shared once they confirm.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="homes">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Homes on Moovin</h2>
+        <p class="muted" id="resultCount"></p>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filters">
+        <div class="chips" id="bhkChips">
+          <button class="chip on" data-bhk="">Any size</button>
+          <button class="chip" data-bhk="1">1 BHK</button>
+          <button class="chip" data-bhk="2">2 BHK</button>
+          <button class="chip" data-bhk="3">3 BHK+</button>
+        </div>
+        <label class="check"><input type="checkbox" id="fFurnished"> Furnished</label>
+        <label class="check"><input type="checkbox" id="fVerified"> Verified tour only</label>
+        <label class="sort">Sort
+          <select id="fSort">
+            <option value="new">Newest</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty" hidden>No homes match that. Try a bigger budget or another area.
+        <button class="link-btn" id="resetFilters">Clear filters</button></p>
+      <p class="fine">Photos on the demo homes are sample photos from Unsplash.</p>
+    </div>
+  </section>
+
+  <section id="demo" class="band">
+    <div class="wrap demo">
+      <div>
+        <h2>Watch the app</h2>
+        <p>A short screen recording of the full Moovin app: searching, opening a home, the tour, and booking a visit.</p>
+        <p class="muted">The full app also has OTP login, chat with phone numbers hidden, a map, a fair-rent meter, and
+          3D rooms built from the owner's video. Those need a server, so they aren't on this demo site.</p>
+      </div>
+      <video controls preload="none" poster="img/kitchen-2.webp" width="360">
+        <source src="media/moovin-how-to-use.mp4" type="video/mp4">
+        Your browser can't play this video.
+      </video>
+    </div>
+  </section>
+
+  <section id="list">
+    <div class="wrap list-wrap">
+      <div>
+        <h2>Own a home? List it free.</h2>
+        <p>Tell us about your home. In the full app you'd then shoot the tour on your phone with the camera coach.</p>
+        <ul class="ticks">
+          <li>Free for owners</li>
+          <li>Only genuine renters reach you, your number stays hidden</li>
+          <li>You choose the visit times</li>
+        </ul>
+      </div>
+      <form class="card form" id="listForm" novalidate>
+        <div class="steps-bar" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+        <fieldset data-step="1">
+          <legend>Step 1 of 3 · The home</legend>
+          <label>Type
+            <select name="type" required>
+              <option value="">Choose</option>
+              <option>Apartment</option><option>Independent house</option><option>PG / shared room</option>
+            </select>
+          </label>
+          <label>Size
+            <select name="bhk" required>
+              <option value="">Choose</option>
+              <option>1 RK</option><option>1 BHK</option><option>2 BHK</option><option>3 BHK</option><option>4 BHK+</option>
+            </select>
+          </label>
+        </fieldset>
+        <fieldset data-step="2" hidden>
+          <legend>Step 2 of 3 · Where and how much</legend>
+          <label>Area / locality <input name="area" required placeholder="e.g. HSR Layout"></label>
+          <label>Monthly rent (₹) <input name="rent" type="number" min="1000" required placeholder="25000"></label>
+          <label>Deposit (₹) <input name="deposit" type="number" min="0" placeholder="100000"></label>
+        </fieldset>
+        <fieldset data-step="3" hidden>
+          <legend>Step 3 of 3 · Your details</legend>
+          <label>Your name <input name="name" required autocomplete="name"></label>
+          <label>Phone <input name="phone" type="tel" required inputmode="numeric" placeholder="10-digit mobile" autocomplete="tel"></label>
+        </fieldset>
+        <p class="err" id="listErr" role="alert"></p>
+        <div class="form-actions">
+          <button type="button" class="btn ghost" id="listBack" hidden>Back</button>
+          <button type="submit" class="btn" id="listNext">Next</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="about" class="band">
+    <div class="wrap about">
+      <h2>Why we're building Moovin</h2>
+      <p>Finding a rented home in Bengaluru usually means paying a broker up to a month's rent and travelling across the
+        city to see places that look nothing like their photos. Moovin was started by Kuldeep after hearing the same
+        story again and again from people looking for homes. He talked to renters and owners, found people who would
+        pay for something better, and asked for help building the first version.</p>
+      <p>The idea is simple: if you can properly walk through a home on your phone first, you only visit the ones worth
+        visiting, and you never need a middleman.</p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap contact">
+      <div>
+        <h2>Talk to us</h2>
+        <p>Looking for a home, want to list one, or just curious? Send a message and we'll get back to you.</p>
+      </div>
+      <form class="card form" id="contactForm" novalidate>
+        <label>Name <input name="name" required autocomplete="name"></label>
+        <label>Email or phone <input name="reach" required></label>
+        <label>I am
+          <select name="who">
+            <option>Looking to rent</option><option>Looking to buy</option><option>A property owner</option><option>Something else</option>
+          </select>
+        </label>
+        <label>Message <textarea name="msg" rows="4" required></textarea></label>
+        <p class="err" id="contactErr" role="alert"></p>
+        <button class="btn" type="submit">Send message</button>
+        <p class="fine">Opens your email app with the message filled in.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <span class="wordmark small">Moovin</span>
+      <p>Homes you can watch before you visit.</p>
+    </div>
+    <div class="foot-links">
+      <a href="#homes">Find a home</a>
+      <a href="#list">List your home</a>
+      <a href="#contact">Contact</a>
+      <a href="https://github.com/neeraj383/dwaar">Source code</a>
+    </div>
+  </div>
+  <p class="wrap fine">Demo website built by Neeraj Preenand for Moovin. Sample photos from Unsplash.</p>
+</footer>
+
+<!-- Home details -->
+<dialog id="homeDlg" aria-labelledby="dlgTitle">
+  <div class="dlg-in">
+    <button class="close" id="dlgClose" aria-label="Close">×</button>
+    <div class="tour">
+      <img id="tourImg" alt="">
+      <span class="room-tag" id="tourRoom"></span>
+      <button class="tour-nav prev" id="tourPrev" aria-label="Previous room">‹</button>
+      <button class="tour-nav next" id="tourNext" aria-label="Next room">›</button>
+    </div>
+    <div class="tour-strip" id="tourStrip"></div>
+    <div class="dlg-body">
+      <div>
+        <h3 id="dlgTitle"></h3>
+        <p class="muted" id="dlgArea"></p>
+        <p class="price" id="dlgPrice"></p>
+        <ul class="facts" id="dlgFacts"></ul>
+        <p id="dlgAbout"></p>
+      </div>
+      <form class="card form visit" id="visitForm" novalidate>
+        <h4>Book a visit</h4>
+        <label>Day <select name="day" id="visitDay" required></select></label>
+        <div class="slots" id="visitSlots" role="radiogroup" aria-label="Time"></div>
+        <label>Phone <input name="phone" type="tel" inputmode="numeric" required placeholder="10-digit mobile"></label>
+        <p class="err" id="visitErr" role="alert"></p>
+        <button class="btn" type="submit">Request visit</button>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
