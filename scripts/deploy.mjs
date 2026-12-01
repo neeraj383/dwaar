@@ -1,5 +1,7 @@
-// npm run deploy -- --host <server-ip> [--setup --admin <10-digit mobile>] [--key <path>] [--pack-only]
+// npm run deploy -- --host <server-ip> [--user ubuntu] [--setup --admin <10-digit mobile>] [--key <path>] [--pack-only]
 //
+//   --user        the SSH login (default root, as on DigitalOcean). Oracle Cloud's Ubuntu logs in as `ubuntu`; every
+//                 server step then runs through sudo.
 //   --setup       first time only: prepares a fresh Ubuntu 24.04 server (deploy/setup-server.sh)
 //   --admin       your mobile number, the site's first admin (needed with --setup)
 //   --pack-only   just make and check the release file (nothing is uploaded)
@@ -19,18 +21,29 @@ const flag = (name) => args.includes(`--${name}`);
 const host = opt("host");
 const key = opt("key") || path.join(os.homedir(), ".ssh", "dwaar_ed25519");
 const admin = opt("admin");
+const user = opt("user") || "root";
+const home = user === "root" ? "/root" : `/home/${user}`;
+// Runs a command as root on the server: directly when logged in as root, else through sudo.
+const asRoot = (cmd) => (user === "root" ? cmd : `sudo bash -c '${cmd.replace(/'/g, "'\\''")}'`);
+// The public address the site is served on: <ip-with-dashes>.sslip.io when an IP is given. The server can't always
+// work this out itself (Oracle's machines only see their private 10.x address).
+const siteHost = /^\d+\.\d+\.\d+\.\d+$/.test(host ?? "") ? `${host.replace(/\./g, "-")}.sslip.io` : host;
 const fail = (msg) => { console.error(`\n✗ ${msg}`); process.exit(1); };
 // Windows' own tar (bsdtar) understands C:\ paths; Git's GNU tar would read "C:" as a remote host.
 const WIN_TAR = "C:\\Windows\\System32\\tar.exe";
 const TAR = process.platform === "win32" && fs.existsSync(WIN_TAR) ? WIN_TAR : "tar";
 
-// Never packed: dependencies and builds (rebuilt on the server), data and secrets, test and lab folders.
+/// The only things packed: the app's code, its public files, the deploy kit and the scripts it uses.
+const INCLUDE = new Set(["src", "public", "scripts", "deploy", "package.json", "package-lock.json", "next.config.ts", "tsconfig.json",
+  "tsconfig.check.json", ".gitattributes", "README.md"]);
+// Never packed, even if listed above: dependencies and builds (rebuilt on the server), data and secrets, test and lab folders.
 const EXCLUDE = new Set(["node_modules", ".next", ".next-check", ".next-perf", ".check", ".check-perf", "data", "labs", ".tools",
   ".git", ".env", ".env.local", ".claude", "tsconfig.tsbuildinfo", "next-env.d.ts"]);
 
 function pack() {
-  // Every .next* folder is a build (dev, checks, test servers): rebuilt on the server, never packed.
-  const entries = fs.readdirSync(root).filter((e) => !EXCLUDE.has(e) && !e.startsWith(".next") && !e.endsWith(".log") && !e.startsWith(".env"));
+  // Only what the server needs to build and run (2026-11-30: a skip list let a 193 MB demo-video folder and loose
+  // photos in). Every .next* folder is a build and is rebuilt on the server.
+  const entries = fs.readdirSync(root).filter((e) => INCLUDE.has(e) && !EXCLUDE.has(e));
   const out = path.join(os.tmpdir(), `dwaar-release-${Date.now()}.tgz`);
   const r = spawnSync(TAR, ["-czf", out, ...entries], { cwd: root, encoding: "utf8" });
   if (r.status !== 0) fail(`Packing failed: ${r.stderr || r.error}`);
@@ -45,13 +58,13 @@ function pack() {
 }
 
 function ssh(command, { capture = false } = {}) {
-  const r = spawnSync("ssh", ["-i", key, "-o", "StrictHostKeyChecking=accept-new", "-o", "ConnectTimeout=15", `root@${host}`, command],
+  const r = spawnSync("ssh", ["-i", key, "-o", "StrictHostKeyChecking=accept-new", "-o", "ConnectTimeout=15", `${user}@${host}`, asRoot(command)],
     { stdio: capture ? ["ignore", "pipe", "inherit"] : "inherit", encoding: "utf8" });
   if (r.status !== 0) fail(`Command on the server failed (exit ${r.status}): ${command.split("\n")[0]}`);
   return r.stdout ?? "";
 }
 function scp(from, to) {
-  const r = spawnSync("scp", ["-i", key, "-o", "StrictHostKeyChecking=accept-new", "-r", from, `root@${host}:${to}`], { stdio: "inherit" });
+  const r = spawnSync("scp", ["-i", key, "-o", "StrictHostKeyChecking=accept-new", "-r", from, `${user}@${host}:${to}`], { stdio: "inherit" });
   if (r.status !== 0) fail(`Upload failed: ${from}`);
 }
 
@@ -63,16 +76,16 @@ if (!fs.existsSync(key)) fail(`No SSH key at ${key}. Make one with: ssh-keygen -
 if (flag("setup")) {
   if (!admin || !/^[6-9]\d{9}$/.test(admin)) fail("First-time setup needs your mobile number as the admin: --admin 98XXXXXXXX");
   console.log("==> Preparing the server (first time; takes about 5 minutes)");
-  ssh("rm -rf /root/dwaar-deploy && mkdir -p /root/dwaar-deploy");
-  scp(path.join(root, "deploy") + "/.", "/root/dwaar-deploy/");
-  ssh(`chmod +x /root/dwaar-deploy/*.sh && DWAAR_ADMIN_PHONE=${admin} /root/dwaar-deploy/setup-server.sh`);
+  ssh(`rm -rf ${home}/dwaar-deploy && mkdir -p ${home}/dwaar-deploy && chown ${user} ${home}/dwaar-deploy`);
+  scp(path.join(root, "deploy") + "/.", `${home}/dwaar-deploy/`);
+  ssh(`chmod +x ${home}/dwaar-deploy/*.sh && MOOVIN_ADMIN_PHONE=${admin} MOOVIN_HOST=${siteHost} ${home}/dwaar-deploy/setup-server.sh`);
 }
 
 console.log("==> Uploading the release");
-scp(tarball, "/root/dwaar-release.tgz");
+scp(tarball, `${home}/dwaar-release.tgz`);
 fs.rmSync(tarball, { force: true });
-scp(path.join(root, "deploy", "release.sh"), "/root/dwaar-release.sh");
-ssh("chmod +x /root/dwaar-release.sh && /root/dwaar-release.sh /root/dwaar-release.tgz");
+scp(path.join(root, "deploy", "release.sh"), `${home}/dwaar-release.sh`);
+ssh(`chmod +x ${home}/dwaar-release.sh && ${home}/dwaar-release.sh ${home}/dwaar-release.tgz`);
 
 // Check the live site from outside.
 const env = Object.fromEntries(ssh("grep -E '^(PUBLIC_URL|PREVIEW_KEY|WORKER_TOKEN)=' /etc/dwaar.env", { capture: true })

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # One-time setup of a fresh Ubuntu 24.04 server for Moovin (run as root; `npm run deploy -- --host <ip> --setup` does it).
+# Works on DigitalOcean (x86, logs in as root) and Oracle Cloud's Always Free Ampere server (ARM, logs in as `ubuntu`;
+# deploy.mjs --user ubuntu runs this through sudo).
 # Installs Node 24 and Caddy (automatic HTTPS), creates the `dwaar` user and folders, writes /etc/dwaar.env with
 # fresh secrets (only the first time), installs the systemd services and the nightly backup, and opens only
 # SSH, HTTP and HTTPS in the firewall. Safe to run again: it never overwrites the env file or the data.
@@ -11,6 +13,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 
 echo "==> Finding this server's public address"
 IP="$(ip -4 route get 1.1.1.1 | awk '{for (i = 1; i <= NF; i++) if ($i == "src") print $(i + 1)}')"
+# deploy.mjs passes MOOVIN_HOST from the address you gave it: on Oracle the machine only sees its private 10.x address.
 HOST="${MOOVIN_HOST:-$(echo "$IP" | tr . -).sslip.io}"
 echo "    $IP → https://$HOST"
 
@@ -87,10 +90,21 @@ systemctl start dwaar-backup.timer
 systemctl reload caddy || systemctl restart caddy
 
 echo "==> Firewall: only SSH, HTTP and HTTPS"
-ufw allow OpenSSH
-ufw allow 80/tcp
-ufw allow 443/tcp
-ufw --force enable
+if [ -f /etc/iptables/rules.v4 ] && grep -q "icmp-host-prohibited" /etc/iptables/rules.v4; then
+  # Oracle Cloud images ship their own iptables rules (SSH only, then reject everything) and say not to use ufw
+  # alongside them. Open 80 and 443 just before the reject rule, once, and keep it across reboots.
+  for PORT in 80 443; do
+    iptables -C INPUT -p tcp -m state --state NEW --dport "$PORT" -j ACCEPT 2>/dev/null ||
+      iptables -I INPUT "$(iptables -L INPUT --line-numbers | awk '/REJECT/ {print $1; exit}')" -p tcp -m state --state NEW --dport "$PORT" -j ACCEPT
+  done
+  netfilter-persistent save
+  echo "    Oracle Cloud: also allow TCP 80 and 443 in the subnet's security list (see the steps)."
+else
+  ufw allow OpenSSH
+  ufw allow 80/tcp
+  ufw allow 443/tcp
+  ufw --force enable
+fi
 
 echo "==> Automatic security updates"
 dpkg-reconfigure -f noninteractive unattended-upgrades
